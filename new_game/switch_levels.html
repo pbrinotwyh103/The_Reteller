@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="../css/menu.css">
+  <link rel = "stylesheet" href = "../css/alert.css">
+  <script src="../js/alert.js" defer></script>
+  <script src="../js/menu.js" defer></script>
+  <title>Switch Levels - 关卡选择</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Arial', sans-serif;
+    }
+      
+    body {
+      background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('../image/back3.png') no-repeat center center fixed;
+      background-size: cover;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      padding: 20px;
+      overflow-x: hidden; /* 防止水平滚动条 */
+    }
+      
+    .container {
+        max-width: 900px;
+        width: 100%;
+        text-align: center;
+    }
+      
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 30px;
+      text-shadow: 0 0 10px rgba(0, 255, 255, 0.7);
+      color: #ffffff;
+    }
+      
+    .carousel {
+      position: relative;
+      width: 100%;
+      max-width: 700px;
+      margin: 0 auto;
+      overflow: visible;
+      padding: 40px 20px;
+    }
+      
+    .level-container {
+      display: flex;
+      transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+      
+    .level {
+      min-width: 100%;
+      padding: 0;
+      perspective: 1000px;
+    }
+      
+    /* 优化的书本样式 */
+    .book-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 550px;
+      margin: 0 auto;
+      background: linear-gradient(145deg, #E6D3A7, #D4C19C);
+      border-radius: 8px;
+      box-shadow: 
+        0 25px 50px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      border: 12px solid #8B5A2B;
+      border-bottom: 20px solid #8B5A2B;
+      min-height: 450px;
+      display: flex;
+      flex-direction: column;
+      transform-style: preserve-3d;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+    }
+    
+    .book-wrapper:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 
+        0 30px 60px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    
+    .book-cover {
+      position: absolute;
+      top: -12px;
+      left: -12px;
+      right: -12px;
+      height: 60px;
+      background: linear-gradient(to bottom, #8B5A2B, #654321);
+      border-radius: 5px 5px 0 0;
+      z-index: 2;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    /* 优化的书本标题样式 */
+    .book-title {
+      color: #caac00;
+      text-align: center;
+      padding: 8px 15px;
+      font-weight: bold;
+      font-size: 1.6rem;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      position: relative;
+      z-index: 3;
+      font-family: 'Times New Roman', serif;
+      letter-spacing: 2px;
+      background: linear-gradient(45deg, rgba(139, 90, 43, 0.3), rgba(101, 67, 33, 0.5));
+      border: 2px solid rgba(255, 215, 0, 0.5);
+      border-radius: 8px;
+      box-shadow: 
+        0 0 15px rgba(255, 215, 0, 0.4),
+        inset 0 0 10px rgba(255, 255, 255, 0.2);
+      transform: translateY(5px);
+      min-width: 120px; 
+    }
+    
+    .book-content {
+      flex: 1;
+      background: linear-gradient(to bottom, #FFF8E1, #FFECB3);
+      padding: 25px 20px 20px 20px;
+      border-radius: 3px;
+      margin-top: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      box-shadow: 
+        inset 0 0 25px rgba(0, 0, 0, 0.06),
+        0 2px 6px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(139, 90, 43, 0.15);
+      overflow: hidden;
+    }
+    
+    .level-title {
+      font-size: 1.8rem;
+      margin-bottom: 25px;
+      color: #654321;
+      text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.05);
+      text-align: center;
+      font-weight: bold;
+      font-family: 'Georgia', serif;
+      position: relative;
+      padding: 10px 20px;
+      width: 100%;
+    }
+    
+    .level-title::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 25%;
+      width: 50%;
+      height: 2px;
+      background: linear-gradient(to right, transparent, #8B5A2B, transparent);
+    }
+      
+    .level-image {
+      width: 100%;
+      max-width: 370px;
+      height: 250px;
+      margin: 0 auto 25px;
+      border: 3px solid #D2B48C;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 
+        0 12px 25px rgba(0, 0, 0, 0.15),
+        inset 0 0 20px rgba(0, 0, 0, 0.03);
+      background: #F5F5DC;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #8B5A2B;
+      position: relative;
+      transition: all 0.3s ease;
+      background-image: 
+        linear-gradient(45deg, rgba(139, 90, 43, 0.05) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(139, 90, 43, 0.05) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(139, 90, 43, 0.05) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(139, 90, 43, 0.05) 75%);
+      background-size: 20px 20px;
+    }
+    
+    .level-image:hover {
+      transform: scale(1.02);
+      box-shadow: 
+        0 15px 30px rgba(0, 0, 0, 0.2),
+        inset 0 0 25px rgba(0, 0, 0, 0.05);
+    }
+      
+    .level-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      transition: transform 0.3s ease;
+    }
+    
+    .level-image img:hover {
+      transform: scale(1.03);
+    }
+      
+    .start-btn {
+      background: linear-gradient(45deg, #8B5A2B, #654321);
+      color: #FFD700;
+      border: none;
+      padding: 13px 32px;
+      font-size: 1.2rem;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      margin-top: 10px;
+      box-shadow: 
+        0 6px 15px rgba(101, 67, 33, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      font-weight: bold;
+      letter-spacing: 1px;
+      position: relative;
+      overflow: hidden;
+      z-index: 5;
+      font-family: 'Georgia', serif;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+      
+    .start-btn:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 
+        0 10px 25px rgba(101, 67, 33, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      background: linear-gradient(45deg, #654321, #8B5A2B);
+    }
+    
+    .start-btn:active {
+      transform: translateY(-1px) scale(1.02);
+    }
+    
+    .start-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.5s;
+    }
+    
+    .start-btn:hover::before {
+      left: 100%;
+    }
+    
+    .page-corner {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      width: 0;
+      height: 0;
+      border-left: 25px solid transparent;
+      border-bottom: 25px solid #FFF8E1;
+      opacity: 0.7;
+      z-index: 2;
+      transition: all 0.3s ease;
+    }
+    
+    .book-wrapper:hover .page-corner {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+    
+    .page-number {
+      position: absolute;
+      bottom: 12px;
+      right: 20px;
+      color: #8B5A2B;
+      font-weight: bold;
+      font-size: 1rem;
+      text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.5);
+      font-family: 'Courier New', monospace;
+      background: rgba(255, 255, 255, 0.3);
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    
+    .book-shadow {
+      position: absolute;
+      bottom: -30px;
+      left: 5%;
+      width: 90%;
+      height: 25px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 50%;
+      filter: blur(10px);
+      z-index: -1;
+    }
+    
+    .book-binding {
+      position: absolute;
+      top: 50px;
+      left: -12px;
+      width: 6px;
+      height: calc(100% - 90px);
+      background: linear-gradient(to right, #654321, #8B5A2B, #654321);
+      border-radius: 0 2px 2px 0;
+      z-index: 3;
+      box-shadow: -1px 0 3px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* 统一悬停效果 */
+    .level:hover .book-wrapper:hover {
+      transform: translateY(-8px) scale(1.02);
+    }
+    
+    /* 书页纹理效果 */
+    .book-content::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: 
+        radial-gradient(circle at 15% 25%, rgba(139, 90, 43, 0.02) 1px, transparent 1px),
+        radial-gradient(circle at 85% 75%, rgba(139, 90, 43, 0.02) 1px, transparent 1px);
+      background-size: 25px 25px;
+      pointer-events: none;
+      opacity: 0.5;
+    }
+    
+    /* 渐隐效果 - 非当前页变暗 */
+    .level:not(.active) .book-wrapper {
+      opacity: 0.5;
+      filter: brightness(0.7);
+      pointer-events: none;
+    }
+    
+    .level.active .book-wrapper {
+      opacity: 1;
+      filter: brightness(1);
+      transform: scale(1.02);
+      pointer-events: auto;
+    }
+    
+    /* 左侧关卡左偏 */
+    .level.left-offset {
+      transform: translateX(-30px);
+    }
+    
+    /* 右侧关卡右偏 */
+    .level.right-offset {
+      transform: translateX(30px);
+    }
+    
+    /* 书本样式修改结束 */
+      
+    /* 修改箭头样式 - 黑童话古老书本翻页感觉 */
+    .arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: linear-gradient(145deg, #5D4037, #3E2723);
+      color: #D7CCC8;
+      font-size: 2.2rem;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 10;
+      border: 2px solid #8B5A2B;
+      box-shadow: 
+        0 6px 12px rgba(0, 0, 0, 0.4),
+        inset 0 2px 4px rgba(255, 255, 255, 0.1);
+      font-weight: bold;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+      
+    .arrow:hover {
+      background: linear-gradient(145deg, #3E2723, #5D4037);
+      transform: translateY(-50%) scale(1.1);
+      box-shadow: 
+        0 8px 20px rgba(0, 0, 0, 0.5),
+        inset 0 2px 4px rgba(255, 255, 255, 0.2);
+      color: #FFD54F;
+    }
+    
+    .arrow:active {
+      transform: translateY(-50%) scale(0.95);
+      box-shadow: 
+        0 3px 8px rgba(0, 0, 0, 0.4),
+        inset 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+      
+    .left-arrow {
+      left: -15px;
+    }
+      
+    .right-arrow {
+      right: -15px;
+    }
+      
+    .arrow.hidden {
+      display: none;
+    }
+      
+    .game-title {
+      font-size: 3rem;
+      margin-bottom: 10px;
+      background: linear-gradient(45deg, #FFD700, #8B5A2B);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      letter-spacing: 2px;
+    }
+      
+    .subtitle {
+      font-size: 1.2rem;
+      margin-bottom: 40px;
+      color: #FFE4B5;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      font-style: italic;
+    }
+    
+    .locked-message {
+      color: #ff6b6b;
+      font-size: 1.2rem;
+      margin-top: 15px;
+      text-shadow: 0 0 8px rgba(255, 107, 107, 0.6);
+      font-weight: bold;
+    }
+    
+    /* 添加装饰性元素 */
+    .book-decoration {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    
+    .book-decoration::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      right: 20px;
+      height: 2px;
+      background: linear-gradient(to right, transparent, rgba(139, 90, 43, 0.3), transparent);
+    }
+    
+    .book-decoration::after {
+      content: '';
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+      height: 2px;
+      background: linear-gradient(to right, transparent, rgba(139, 90, 43, 0.3), transparent);
+    }
+  </style>
+  <script>
+    // 阻止 Live Server 自动刷新 - 在页面加载早期执行
+    (function() {
+      // 保存原始的 location.reload 方法
+      const originalReload = window.location.reload;
+      
+      // 重写 location.reload 方法
+      window.location.reload = function() {
+        console.log('Blocked Live Server reload attempt');
+        // 不执行真正的刷新，而是执行我们的跳转逻辑（如果需要）
+        return;
+      };
+      
+      // 重写 WebSocket 构造函数
+      if (window.WebSocket) {
+        const OriginalWebSocket = window.WebSocket;
+        window.WebSocket = function(url, protocols) {
+          // 如果是 Live Server 的 WebSocket 连接
+          if (url && typeof url === 'string' && url.includes('/ws')) {
+            console.log('Blocked Live Server WebSocket connection');
+            // 返回一个模拟的 WebSocket 对象，不执行任何操作
+            const fakeSocket = {
+              onmessage: null,
+              send: function() {},
+              close: function() {},
+              addEventListener: function() {},
+              removeEventListener: function() {},
+              dispatchEvent: function() { return true; }
+            };
+            return fakeSocket;
+          }
+          // 否则返回正常的 WebSocket
+          try {
+            return new OriginalWebSocket(url, protocols);
+          } catch (e) {
+            console.log('WebSocket creation failed:', e);
+            return {
+              send: function() {},
+              close: function() {},
+              addEventListener: function() {},
+              removeEventListener: function() {},
+              dispatchEvent: function() { return true; }
+            };
+          }
+        };
+      }
+      
+      // 监听可能的 reload 调用
+      window.addEventListener('beforeunload', function(e) {
+        console.log('Before unload triggered');
+      });
+    })();
+  </script>
+</head>
+<body>
+  <!-- 菜单图标 -->
+  <div class="menu-icon" id="menuIcon">
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"></path>
+    </svg>
+  </div>
+  
+  <!-- 菜单遮罩层 -->
+  <div class="menu-overlay" id="menuOverlay"></div>
+  
+  <!-- 菜单面板 - 修改为从左侧弹出 -->
+  <div class="menu-panel" id="menuPanel">
+    <a class="menu-item" id="returnGame">返回游戏</a>
+    <a href="../home/home.html" class="menu-item">主菜单</a>
+    <a class="menu-item" id="saveGame">保存游戏</a>
+    <a class="menu-item" id="loadGame">加载游戏</a>
+    <a class="menu-item" id="settingsMenu">设置</a>
+    <a href="../About_Us/aboutus.html" class="menu-item" target="_blank">关于我们</a>
+  </div>
+
+  <!-- 设置界面 -->
+  <div class="save-container" id="settingsContainer">
+    <!-- 音量控制 - 黑童话风格 -->
+    <div class="volume-control-wrapper">
+      <span class="volume-label">背景音乐音量:</span>
+      <input type="range" min="0" max="100" value="50" class="volume-slider" id="volumeSlider">
+      <span class="volume-value" id="volumeValue">50%</span>
+    </div>
+  </div>
+  
+  <!-- 存档界面 -->
+  <div class="save-container" id="loadContainer">
+    <!-- 修改：删除关闭按钮 -->
+    <div class="save-slot">
+      <!-- 新增：存档图片容器 -->
+      <div class="save-image-container">
+        <img class="save-image" id="saveImage1" src="" alt="存档截图">
+      </div>
+      <h2>存档 1</h2>
+      <p id="time1">空存档</p>
+      <p id="scene1" style="font-size: large;">&nbsp;</p>
+      <button onclick="loadarchive(0)">加载游戏</button>
+    </div>
+    <div class="save-slot">
+      <!-- 新增：存档图片容器 -->
+      <div class="save-image-container">
+        <img class="save-image" id="saveImage2" src="" alt="存档截图">
+      </div>
+      <h2>存档 2</h2>
+      <p id="time2">空存档</p>
+      <p id="scene2" style="font-size: large;">&nbsp;</p>
+      <button onclick="loadarchive(1)">加载游戏</button>
+    </div>
+    <div class="save-slot">
+      <!-- 新增：存档图片容器 -->
+      <div class="save-image-container">
+        <img class="save-image" id="saveImage3" src="" alt="存档截图">
+      </div>
+      <h2>存档 3</h2>
+      <p id="time3">空存档</p>
+      <p id="scene3" style="font-size: large;">&nbsp;</p>
+      <button onclick="loadarchive(2)">加载游戏</button>
+    </div>
+    <div class="save-slot">
+      <!-- 新增：存档图片容器 -->
+      <div class="save-image-container">
+        <img class="save-image" id="saveImage4" src="" alt="存档截图">
+      </div>
+      <h2>存档 4</h2>
+      <p id="time4">空存档</p>
+      <p id="scene4" style="font-size: large;">&nbsp;</p>
+      <button onclick="loadarchive(3)">加载游戏</button>
+    </div>
+    <div class="save-slot">
+      <!-- 新增：存档图片容器 -->
+      <div class="save-image-container">
+        <img class="save-image" id="saveImage5" src="" alt="存档截图">
+      </div>
+      <h2>存档 5</h2>
+      <p id="time5">空存档</p>
+      <p id="scene5" style="font-size: large;">&nbsp;</p>
+      <button onclick="loadarchive(4)">加载游戏</button>
+    </div>
+    <div class="save-slot">
+      <!-- 新增：存档图片容器 -->
+      <div class="save-image-container">
+        <img class="save-image" id="saveImage6" src="" alt="存档截图">
+      </div>
+      <h2>存档 6</h2>
+      <p id="time6">空存档</p>
+      <p id="scene6" style="font-size: large;">&nbsp;</p>
+      <button onclick="loadarchive(5)">加载游戏</button>
+    </div>
+    <div class="save-slot">
+      <!-- 新增：存档图片容器 -->
+      <div class="save-image-container">
+        <img class="save-image" id="saveImage7" src="" alt="存档截图">
+      </div>
+      <h2>存档 7</h2>
+      <p id="time7">空存档</p>
+      <p id="scene7" style="font-size: large;">&nbsp;</p>
+      <button onclick="loadarchive(6)">加载游戏</button>
+    </div>
+    <div class="save-slot">
+      <!-- 新增：存档图片容器 -->
+      <div class="save-image-container">
+        <img class="save-image" id="saveImage8" src="" alt="存档截图">
+      </div>
+      <h2>存档 8</h2>
+      <p id="time8">空存档</p>
+      <p id="scene8" style="font-size: large;">&nbsp;</p>
+      <button onclick="loadarchive(7)">加载游戏</button>
+    </div>
+    <div class="save-slot">
+      <!-- 新增：存档图片容器 -->
+      <div class="save-image-container">
+        <img class="save-image" id="saveImage9" src="" alt="存档截图">
+      </div>
+      <h2>存档 9</h2>
+      <p id="time9">空存档</p>
+      <p id="scene9" style="font-size: large;">&nbsp;</p>
+      <button onclick="loadarchive(8)">加载游戏</button>
+    </div>
+  </div>
+
+  <!-- 保存存档 -->
+  <div class="save-container" id="saveContainer">
+    <!-- 修改：删除关闭按钮 -->
+    <div class="save-slot">
+      <!-- 新增：存档图片容器 -->
+      <div class="save-image-container">
+        <img class="save-image" id="saveImage1s" src="" alt="存档截图">
+      </div>
+      <h2>存档 1</h2>
+      <p id="time1s">空存档</p>
+      <p id="scene1s" style="font-size: large;">&nbsp;</p>
+      <button onclick="savearchive(0)">保存游戏</button>
+    </div>
+    <div class="save-slot">
+      <!-- 新增：存档图片容器 -->
+      <div class="save-image-container">
+        <img class="save-image" id="saveImage2s" src="" alt="存档截图">
+      </div>
+      <h2>存档 2</h2>
+      <p id="time2s">空存档</p>
+      <p id="scene2s" style="font-size: large;">&nbsp;</p>
+      <button onclick="savearchive(1)">保存游戏</button>
+    </div>
+    <div class="save-slot">
+      <!-- 新增：存档图片容器 -->
+      <div class="save-image-container">
+        <img class="save-image" id="saveImage3s" src="" alt="存档截图">
+      </div>
+      <h2>存档 3</h2>
+      <p id="time3s">空存档</p>
+      <p id="scene3s" style="font-size: large;">&nbsp;</p>
+      <button onclick="savearchive(2)">保存游戏</button>
+    </div>
+    <div class="save-slot">
+      <!-- 新增：存档图片容器 -->
+      <div class="save-image-container">
+        <img class="save-image" id="saveImage4s" src="" alt="存档截图">
+      </div>
+      <h2>存档 4</h2>
+      <p id="time4s">空存档</p>
+      <p id="scene4s" style="font-size: large;">&nbsp;</p>
+      <button onclick="savearchive(3)">保存游戏</button>
+    </div>
+    <div class="save-slot">
+      <!-- 新增：存档图片容器 -->
+      <div class="save-image-container">
+        <img class="save-image" id="saveImage5s" src="" alt="存档截图">
+      </div>
+      <h2>存档 5</h2>
+      <p id="time5s">空存档</p>
+      <p id="scene5s" style="font-size: large;">&nbsp;</p>
+      <button onclick="savearchive(4)">保存游戏</button>
+    </div>
+    <div class="save-slot">
+      <!-- 新增：存档图片容器 -->
+      <div class="save-image-container">
+        <img class="save-image" id="saveImage6s" src="" alt="存档截图">
+      </div>
+      <h2>存档 6</h2>
+      <p id="time6s">空存档</p>
+      <p id="scene6s" style="font-size: large;">&nbsp;</p>
+      <button onclick="savearchive(5)">保存游戏</button>
+    </div>
+    <div class="save-slot">
+      <!-- 新增：存档图片容器 -->
+      <div class="save-image-container">
+        <img class="save-image" id="saveImage7s" src="" alt="存档截图">
+      </div>
+      <h2>存档 7</h2>
+      <p id="time7s">空存档</p>
+      <p id="scene7s" style="font-size: large;">&nbsp;</p>
+      <button onclick="savearchive(6)">保存游戏</button>
+    </div>
+    <div class="save-slot">
+      <!-- 新增：存档图片容器 -->
+      <div class="save-image-container">
+        <img class="save-image" id="saveImage8s" src="" alt="存档截图">
+      </div>
+      <h2>存档 8</h2>
+      <p id="time8s">空存档</p>
+      <p id="scene8s" style="font-size: large;">&nbsp;</p>
+      <button onclick="savearchive(7)">保存游戏</button>
+    </div>
+    <div class="save-slot">
+      <!-- 新增：存档图片容器 -->
+      <div class="save-image-container">
+        <img class="save-image" id="saveImage9s" src="" alt="存档截图">
+      </div>
+      <h2>存档 9</h2>
+      <p id="time9s">空存档</p>
+      <p id="scene9s" style="font-size: large;">&nbsp;</p>
+      <button onclick="savearchive(8)">保存游戏</button>
+    </div>
+  </div>
+  
+  <div class="container">
+    <h1 class="game-title">故事新编</h1>
+    <p class="subtitle">选择关卡开始你的童话之旅</p>
+    
+    <div class="carousel">
+      <!-- 左箭头 -->
+      <button class="arrow left-arrow hidden">&#10094;</button>
+      
+      <!-- 关卡容器 -->
+      <div class="level-container">
+        <!-- 第1关 -->
+        <div class="level" data-level="1">
+          <div class="book-wrapper">
+            <div class="book-cover"></div>
+            <div class="book-title">第1章</div>
+            <div class="book-content">
+              <h2 class="level-title">水晶誓约</h2>
+              <div class="level-image">
+                <div class="page-corner"></div>
+                <img src="../image/level1.png" alt="level1">
+              </div>
+              <button class="start-btn" onclick="startGame(1)">开始游戏</button>
+            </div>
+            <div class="page-number">1</div>
+            <div class="book-binding"></div>
+            <div class="book-shadow"></div>
+            <div class="book-decoration"></div>
+          </div>
+        </div>
+        
+        <!-- 第2关 -->
+        <div class="level" data-level="2">
+          <div class="book-wrapper">
+            <div class="book-cover"></div>
+            <div class="book-title">第2章</div>
+            <div class="book-content">
+              <h2 class="level-title">荆棘丛林</h2>
+              <div class="level-image">
+                <div class="page-corner"></div>
+                <img src="../image/level2.png" alt="level2">
+              </div>
+              <button class="start-btn" onclick="startGame(2)">开始游戏</button>
+            </div>
+            <div class="page-number">2</div>
+            <div class="book-binding"></div>
+            <div class="book-shadow"></div>
+            <div class="book-decoration"></div>
+          </div>
+        </div>
+        
+        <!-- 第3关 -->
+        <div class="level" data-level="3">
+          <div class="book-wrapper">
+            <div class="book-cover"></div>
+            <div class="book-title">第3章</div>
+            <div class="book-content">
+              <h2 class="level-title">月圆之夜</h2>
+              <div class="level-image">
+                <div class="page-corner"></div>
+                <img src="../image/level3.png" alt="level3">
+              </div>
+              <button class="start-btn" onclick="startGame(3)">开始游戏</button>
+            </div>
+            <div class="page-number">3</div>
+            <div class="book-binding"></div>
+            <div class="book-shadow"></div>
+            <div class="book-decoration"></div>
+          </div>
+        </div>
+        
+        <!-- 第4关 -->
+        <div class="level" data-level="4">
+          <div class="book-wrapper">
+            <div class="book-cover"></div>
+            <div class="book-title">第4章</div>
+            <div class="book-content">
+              <h2 class="level-title">纸牌迷宫</h2>
+              <div class="level-image">
+                <div class="page-corner"></div>
+                <img src="../image/level4.png" alt="level4">
+              </div>
+              <button class="start-btn" onclick="startGame(4)">开始游戏</button>
+            </div>
+            <div class="page-number">4</div>
+            <div class="book-binding"></div>
+            <div class="book-shadow"></div>
+            <div class="book-decoration"></div>
+          </div>
+        </div>
+        
+        <!-- 第5关 -->
+        <div class="level" data-level="5">
+          <div class="book-wrapper">
+            <div class="book-cover"></div>
+            <div class="book-title">第5章</div>
+            <div class="book-content">
+              <h2 class="level-title">直面自我</h2>
+              <div class="level-image">
+                <div class="page-corner"></div>
+                <img src="../image/level5.png" alt="level5">
+              </div>
+              <button class="start-btn" onclick="startGame(5)">开始游戏</button>
+            </div>
+            <div class="page-number">5</div>
+            <div class="book-binding"></div>
+            <div class="book-shadow"></div>
+            <div class="book-decoration"></div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 右箭头 -->
+      <button class="arrow right-arrow">&#10095;</button>
+    </div>
+    
+    <!-- 删除了关卡指示器 -->
+  </div>
+  <!-- 自定义提示框 - 带按钮版本 -->
+  <div class="custom-alert" id="customAlert">
+    <div class="alert-box">
+      <h2 id="alertTitle">提示</h2>
+      <p id="alertMessage">这是一条提示信息。</p>
+      <button id="alertButton">确定</button>
+    </div>
+  </div>
+  
+  <script src="../js/menu.js"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>王煜皓的个人页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            flex-direction: column;
+        }
+        .container {
+            background-color: #ffffff;
+            width: 80%;
+            max-width: 800px;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        .profile-image img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        .school, .major {
+            font-size: 18px;
+            margin-top: 10px;
+        }
+        .experience, .evaluation, .message, .work-responsibility {
+            margin-top: 20px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        .social-links {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .social-links a {
+            font-size: 18px;
+            text-decoration: none;
+            color: #333;
+            position: relative;
+        }
+        .social-links a:hover::after {
+            content: attr(data-hover);
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: #fff;
+            padding: 5px;
+            border-radius: 4px;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="profile-image">
+            <img src="./self_image.jpg" alt="王煜皓的照片">
+        </div>
+        <div class="name">王煜皓</div>
+        <div class="school">学校：北京理工大学</div>
+        <div class="major">专业：人工智能</div>
+
+        <div class="experience">
+            <h3>个人经历：</h3>
+            <p>有五年的信息学竞赛经验，曾获得NOIP一等奖，ICPC北京市赛银牌。是北京理工大学ACM俱乐部“木叶三忍”团队的一员。</p>
+        </div>
+
+        <div class="evaluation">
+            <h3>个人评价：</h3>
+            <p>思路靠chatgpt打开，码风靠vscode修正。资深史山开发者。</p>
+        </div>
+
+        <div class="message">
+            <h3>寄语：</h3>
+            <p>"We shouldn't belabor the point, unless our free-wheeling approach leads to paradoxes."（我们不必过分吹毛求疵，除非放荡不羁的想法导致悖论出现）——《具体数学》</p>
+        </div>
+
+        <div class="work-responsibility">
+            <h3>负责的工作：</h3>
+            <p>在本次 The Reteller 开发中，主要同谭笑一起负责程序的编写，也为游戏内容、剧情设计提供意见。</p>
+        </div>
+    </div>
+</body>
+</html>

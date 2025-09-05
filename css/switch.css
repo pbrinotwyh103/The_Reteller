@@ -1,0 +1,432 @@
+.carousel {
+  position: relative;
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+  overflow: visible;
+  padding: 40px 20px;
+}
+  
+.level-container {
+  display: flex;
+  transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+  
+.level {
+  min-width: 100%;
+  padding: 0;
+  perspective: 1000px;
+}
+  
+/* 优化的书本样式 */
+.book-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 550px;
+  margin: 0 auto;
+  background: linear-gradient(145deg, #E6D3A7, #D4C19C);
+  border-radius: 8px;
+  box-shadow: 
+  0 25px 50px rgba(0, 0, 0, 0.3),
+  inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  border: 12px solid #8B5A2B;
+  border-bottom: 20px solid #8B5A2B;
+  min-height: 450px;
+  display: flex;
+  flex-direction: column;
+  transform-style: preserve-3d;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.book-wrapper:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 
+  0 30px 60px rgba(0, 0, 0, 0.35),
+  inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.book-cover {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  right: -12px;
+  height: 60px;
+  background: linear-gradient(to bottom, #8B5A2B, #654321);
+  border-radius: 5px 5px 0 0;
+  z-index: 2;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 优化的书本标题样式 */
+.book-title {
+  color: #caac00;
+  text-align: center;
+  padding: 8px 15px;
+  font-weight: bold;
+  font-size: 1.6rem;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  position: relative;
+  z-index: 3;
+  font-family: 'Times New Roman', serif;
+  letter-spacing: 2px;
+  background: linear-gradient(45deg, rgba(139, 90, 43, 0.3), rgba(101, 67, 33, 0.5));
+  border: 2px solid rgba(255, 215, 0, 0.5);
+  border-radius: 8px;
+  box-shadow: 
+  0 0 15px rgba(255, 215, 0, 0.4),
+  inset 0 0 10px rgba(255, 255, 255, 0.2);
+  transform: translateY(5px);
+  min-width: 120px; 
+}
+
+.book-content {
+  flex: 1;
+  background: linear-gradient(to bottom, #FFF8E1, #FFECB3);
+  padding: 25px 20px 20px 20px;
+  border-radius: 3px;
+  margin-top: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  box-shadow: 
+  inset 0 0 25px rgba(0, 0, 0, 0.06),
+  0 2px 6px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(139, 90, 43, 0.15);
+  overflow: hidden;
+}
+
+.level-title {
+  font-size: 1.8rem;
+  margin-bottom: 25px;
+  color: #654321;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.05);
+  text-align: center;
+  font-weight: bold;
+  font-family: 'Georgia', serif;
+  position: relative;
+  padding: 10px 20px;
+  width: 100%;
+}
+
+.level-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 25%;
+  width: 50%;
+  height: 2px;
+  background: linear-gradient(to right, transparent, #8B5A2B, transparent);
+}
+  
+.level-image {
+  width: 100%;
+  max-width: 370px;
+  height: 250px;
+  margin: 0 auto 25px;
+  border: 3px solid #D2B48C;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 
+  0 12px 25px rgba(0, 0, 0, 0.15),
+  inset 0 0 20px rgba(0, 0, 0, 0.03);
+  background: #F5F5DC;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #8B5A2B;
+  position: relative;
+  transition: all 0.3s ease;
+  background-image: 
+  linear-gradient(45deg, rgba(139, 90, 43, 0.05) 25%, transparent 25%),
+  linear-gradient(-45deg, rgba(139, 90, 43, 0.05) 25%, transparent 25%),
+  linear-gradient(45deg, transparent 75%, rgba(139, 90, 43, 0.05) 75%),
+  linear-gradient(-45deg, transparent 75%, rgba(139, 90, 43, 0.05) 75%);
+  background-size: 20px 20px;
+}
+
+.level-image:hover {
+  transform: scale(1.02);
+  box-shadow: 
+  0 15px 30px rgba(0, 0, 0, 0.2),
+  inset 0 0 25px rgba(0, 0, 0, 0.05);
+}
+  
+.level-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  transition: transform 0.3s ease;
+}
+
+.level-image img:hover {
+  transform: scale(1.03);
+}
+  
+.start-btn {
+  background: linear-gradient(45deg, #8B5A2B, #654321);
+  color: #FFD700;
+  border: none;
+  padding: 13px 32px;
+  font-size: 1.2rem;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-top: 10px;
+  box-shadow: 
+  0 6px 15px rgba(101, 67, 33, 0.4),
+  inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  font-weight: bold;
+  letter-spacing: 1px;
+  position: relative;
+  overflow: hidden;
+  z-index: 5;
+  font-family: 'Georgia', serif;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+  
+.start-btn:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 
+  0 10px 25px rgba(101, 67, 33, 0.6),
+  inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  background: linear-gradient(45deg, #654321, #8B5A2B);
+}
+
+.start-btn:active {
+  transform: translateY(-1px) scale(1.02);
+}
+
+.start-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: left 0.5s;
+}
+
+.start-btn:hover::before {
+  left: 100%;
+}
+
+.page-corner {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 0;
+  height: 0;
+  border-left: 25px solid transparent;
+  border-bottom: 25px solid #FFF8E1;
+  opacity: 0.7;
+  z-index: 2;
+  transition: all 0.3s ease;
+}
+
+.book-wrapper:hover .page-corner {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.page-number {
+  position: absolute;
+  bottom: 12px;
+  right: 20px;
+  color: #8B5A2B;
+  font-weight: bold;
+  font-size: 1rem;
+  text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.5);
+  font-family: 'Courier New', monospace;
+  background: rgba(255, 255, 255, 0.3);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.book-shadow {
+  position: absolute;
+  bottom: -30px;
+  left: 5%;
+  width: 90%;
+  height: 25px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 50%;
+  filter: blur(10px);
+  z-index: -1;
+}
+
+.book-binding {
+  position: absolute;
+  top: 50px;
+  left: -12px;
+  width: 6px;
+  height: calc(100% - 90px);
+  background: linear-gradient(to right, #654321, #8B5A2B, #654321);
+  border-radius: 0 2px 2px 0;
+  z-index: 3;
+  box-shadow: -1px 0 3px rgba(0, 0, 0, 0.3);
+}
+
+/* 统一悬停效果 */
+.level:hover .book-wrapper:hover {
+  transform: translateY(-8px) scale(1.02);
+}
+
+/* 书页纹理效果 */
+.book-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+  radial-gradient(circle at 15% 25%, rgba(139, 90, 43, 0.02) 1px, transparent 1px),
+  radial-gradient(circle at 85% 75%, rgba(139, 90, 43, 0.02) 1px, transparent 1px);
+  background-size: 25px 25px;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* 渐隐效果 - 非当前页变暗 */
+.level:not(.active) .book-wrapper {
+  opacity: 0.5;
+  filter: brightness(0.7);
+  pointer-events: none;
+}
+
+.level.active .book-wrapper {
+  opacity: 1;
+  filter: brightness(1);
+  transform: scale(1.02);
+  pointer-events: auto;
+}
+
+/* 左侧关卡左偏 */
+.level.left-offset {
+  transform: translateX(-30px);
+}
+
+/* 右侧关卡右偏 */
+.level.right-offset {
+  transform: translateX(30px);
+}
+
+/* 书本样式修改结束 */
+  
+/* 修改箭头样式 - 黑童话古老书本翻页感觉 */
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: linear-gradient(145deg, #5D4037, #3E2723);
+  color: #D7CCC8;
+  font-size: 2.2rem;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 10;
+  border: 2px solid #8B5A2B;
+  box-shadow: 
+  0 6px 12px rgba(0, 0, 0, 0.4),
+  inset 0 2px 4px rgba(255, 255, 255, 0.1);
+  font-weight: bold;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+  
+.arrow:hover {
+  background: linear-gradient(145deg, #3E2723, #5D4037);
+  transform: translateY(-50%) scale(1.1);
+  box-shadow: 
+  0 8px 20px rgba(0, 0, 0, 0.5),
+  inset 0 2px 4px rgba(255, 255, 255, 0.2);
+  color: #FFD54F;
+}
+
+.arrow:active {
+  transform: translateY(-50%) scale(0.95);
+  box-shadow: 
+  0 3px 8px rgba(0, 0, 0, 0.4),
+  inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+  
+.left-arrow {
+  left: -15px;
+  top:320px;
+}
+  
+.right-arrow {
+  right: -15px;
+  top:320px;
+}
+  
+.arrow.hidden {
+  display: none;
+}
+  
+.game-title {
+  font-size: 3rem;
+  margin-bottom: 10px;
+  background: linear-gradient(45deg, #FFD700, #8B5A2B);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  letter-spacing: 2px;
+}
+  
+.subtitle {
+  font-size: 1.2rem;
+  margin-bottom: 40px;
+  color: #FFE4B5;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  font-style: italic;
+}
+
+.locked-message {
+  color: #ff6b6b;
+  font-size: 1.2rem;
+  margin-top: 15px;
+  text-shadow: 0 0 8px rgba(255, 107, 107, 0.6);
+  font-weight: bold;
+}
+
+/* 添加装饰性元素 */
+.book-decoration {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.book-decoration::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  height: 2px;
+  background: linear-gradient(to right, transparent, rgba(139, 90, 43, 0.3), transparent);
+}
+
+.book-decoration::after {
+  content: '';
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
+  height: 2px;
+  background: linear-gradient(to right, transparent, rgba(139, 90, 43, 0.3), transparent);
+}

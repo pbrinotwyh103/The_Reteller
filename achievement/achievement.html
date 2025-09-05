@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>成就页</title>
+  <script src="../js/home.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #8F98A0;
+      background: url(../image/back2.png) no-repeat;
+      background-size: 100% 100%;
+      background-attachment: fixed;
+      padding-bottom: 40px;
+      overflow-x: hidden;
+    }
+
+    .content {
+      background: #171d25;
+      position: relative;
+      width: 100%;
+      height: 90px;
+      margin: 0px auto;
+      text-align: center;
+      z-index: 402;
+    }
+
+    #content .supernav_container {
+      position: absolute;
+      left: 200px
+    }
+
+    .nav-button {
+      background-color: #171d25;
+      color: white;
+      width: 150px;
+      height: 48px;
+      border-radius: 8px;
+      margin-top: 25px;
+      border: none;
+      font-size: 20px;
+      font-weight: 300;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .nav-button:hover {
+      background: #095380;
+    }
+
+    #achievementbutton {
+      margin-left: 120px;
+    }
+
+    #aboutbutton {
+      margin-left: 120px;
+    }
+
+    .menuitem {
+      display: block;
+      position: relative;
+      padding-top: 45px;
+      padding-left: 7px;
+      padding-right: 7px;
+      padding-bottom: 7px;
+      line-height: 16px;
+      float: left;
+      font-size: 14px;
+      color: #dcdedf;
+      text-transform: uppercase;
+      font-size: 16px;
+      font-family: "Motiva Sans", "Twemoji", "Noto Sans", Helvetica, sans-serif;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+
+    .supernav::after {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 2.5px;
+      margin-top: 2px;
+    }
+
+    a {
+      color: #ebebeb;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    a:-webkit-any-link {
+      color: -webkit-link;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .maincontent {
+      width: 100%;
+      margin: 30px auto 0;
+      padding: 0 20px;
+    }
+
+    .title {
+      color: #ecf0f1;
+      font-size: 28px;
+      margin: 20px 0;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin: 20px 0;
+      color: #ecf0f1;
+      font-size: 18px;
+    }
+
+    .stat-item {
+      background: rgba(26, 42, 58, 0.7);
+      padding: 10px 20px;
+      border-radius: 8px;
+      min-width: 150px;
+    }
+
+    .stat-value {
+      font-weight: bold;
+      font-size: 24px;
+      color: #3498db;
+    }
+
+    /* 横向滚动容器 */
+    .achievements-scroll-container {
+      width: 100%;
+      overflow-x: auto;
+      padding: 20px 0;
+      scrollbar-width: thin;
+      scrollbar-color: #3498db #1a2a3a;
+    }
+
+    .achievements-scroll-container::-webkit-scrollbar {
+      height: 12px;
+    }
+
+    .achievements-scroll-container::-webkit-scrollbar-track {
+      background: #1a2a3a;
+      border-radius: 10px;
+    }
+
+    .achievements-scroll-container::-webkit-scrollbar-thumb {
+      background: #3498db;
+      border-radius: 10px;
+    }
+
+    .achievements-scroll-container::-webkit-scrollbar-thumb:hover {
+      background: #2980b9;
+    }
+
+    /* 成就卡片容器 - 居中横向排列 */
+    .achievements-container {
+      display: flex;
+      flex-direction: row;
+      gap: 50px;
+      padding: 0 50px 20px;
+      min-width: max-content;
+      justify-content: center;
+    }
+
+    /* 单个成就卡片容器 */
+    .achievement-card-container {
+      width: 270px;
+      height: 530px;
+      perspective: 1500px;
+      position: relative;
+    }
+
+    /* 翻转卡片 */
+    .achievement-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border-radius: 15px;
+      box-shadow: 
+        0 15px 35px rgba(0, 0, 0, 0.5),
+        0 5px 15px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+    }
+
+    /* 悬停时翻转（仅对已解锁成就） */
+    .achievement-card-container.unlocked:hover .achievement-card {
+      transform: rotateY(180deg);
+    }
+
+    /* 卡片正面和背面 */
+    .card-front, .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 15px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 背面 - 默认显示 */
+    .card-back {
+      background: linear-gradient(135deg, #1a2a3a, #2c3e50);
+      transform: rotateY(0deg);
+      z-index: 2;
+    }
+
+    /* 正面 - 悬停时显示 */
+    .card-front {
+      background: linear-gradient(135deg, #1a3a2a, #2c503e);
+      transform: rotateY(180deg);
+      z-index: 1;
+      flex-direction: column;
+    }
+
+    /* 未解锁成就的灰色样式 */
+    .achievement-card-container.locked .card-back {
+      background: linear-gradient(135deg, #2a2a2a, #3e3e3e);
+      filter: grayscale(100%) brightness(0.7);
+    }
+
+    .achievement-card-container.locked .card-front {
+      background: linear-gradient(135deg, #2a3a2a, #3e503e);
+      filter: grayscale(100%) brightness(0.7);
+    }
+
+    /* 卡片图片 */
+    .card-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* 背面卡牌图片 */
+    .card-back .card-image {
+      filter: brightness(0.8) contrast(1.2);
+    }
+
+    /* 未解锁成就图片 */
+    .achievement-card-container.locked .card-image {
+      filter: grayscale(100%) brightness(0.6) contrast(0.8);
+    }
+
+    /* 玻璃质感覆盖层 */
+    .card-front::before, .card-back::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(
+          circle at 30% 30%, 
+          rgba(255, 255, 255, 0.4) 0%, 
+          rgba(255, 255, 255, 0.1) 30%, 
+          transparent 70%
+        ),
+        linear-gradient(
+          to bottom, 
+          rgba(255, 255, 255, 0.2) 0%, 
+          transparent 20%,
+          transparent 80%,
+          rgba(0, 0, 0, 0.1) 100%
+        );
+      border-radius: 15px;
+      pointer-events: none;
+      transition: all 0.4s ease;
+    }
+
+    /* 未解锁成就的玻璃质感 */
+    .achievement-card-container.locked .card-front::before,
+    .achievement-card-container.locked .card-back::before {
+      background: 
+        radial-gradient(
+          circle at 30% 30%, 
+          rgba(255, 255, 255, 0.2) 0%, 
+          rgba(255, 255, 255, 0.05) 30%, 
+          transparent 70%
+        ),
+        linear-gradient(
+          to bottom, 
+          rgba(255, 255, 255, 0.1) 0%, 
+          transparent 20%,
+          transparent 80%,
+          rgba(0, 0, 0, 0.1) 100%
+        );
+    }
+
+    /* 镜面高光效果 */
+    .card-front::after, .card-back::after {
+      content: "";
+      position: absolute;
+      top: -100%;
+      left: -50%;
+      width: 20%;
+      height: 120%;
+      background: rgba(255, 255, 255, 0.4);
+      transform: rotate(30deg);
+      transition: all 0.8s;
+      pointer-events: none;
+    }
+
+    /* 未解锁成就的镜面高光 */
+    .achievement-card-container.locked .card-front::after,
+    .achievement-card-container.locked .card-back::after {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .achievement-card-container.unlocked:hover .card-front::after,
+    .achievement-card-container.unlocked:hover .card-back::after {
+      top: 150%;
+      left: 150%;
+      transform: rotate(30deg);
+    }
+
+    /* 未解锁提示信息 */
+    .locked-hint {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      border-radius: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      color: #ecf0f1;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .achievement-card-container.locked:hover .locked-hint {
+      opacity: 1;
+    }
+
+    .locked-hint-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      color: #e74c3c;
+    }
+
+    .locked-hint-content {
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    /* 鼠标悬停提示文字 - 独立于卡片 */
+    .global-hover-tip {
+      position: fixed;
+      background: rgba(0, 0, 0, 0.85);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      white-space: nowrap;
+      z-index: 1000;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+      border: 1px solid #3498db;
+    }
+
+    .global-hover-tip::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -5px;
+      border-width: 5px;
+      border-style: solid;
+      border-color: #3498db transparent transparent transparent;
+    }
+
+    .global-hover-tip.visible {
+      opacity: 1;
+    }
+
+    /* 成就详情弹窗 */
+    .achievement-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .achievement-modal.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, #1a2a3a, #2c3e50);
+      width: 70%;
+      max-width: 450px;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      position: relative;
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+      display: flex;
+      gap: 20px;
+    }
+
+    .achievement-modal.active .modal-content {
+      transform: scale(1);
+    }
+
+    .modal-image-container {
+      flex: 0 0 200px;
+      height: 400px;
+    }
+
+    .modal-image {
+      width: 100%;
+      height: 102%;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .modal-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: left;
+      color: #ecf0f1;
+      padding: 10px 0;
+    }
+
+    .modal-type {
+      font-size: 32px;
+      color: #3498db;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      font-weight: bold;
+    }
+
+    .modal-title {
+      font-size: 28px;
+      margin-top:20px;
+      margin-bottom: 15px;
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    .modal-description {
+      font-size: 20px;
+      margin-bottom: 35px;
+      color: #bdc3c7;
+      line-height: 1.5;
+    }
+
+    .modal-date {
+      font-size: 18px;
+      color: #3498db;
+      margin-top: 10px;
+    }
+
+    /* 滚动提示 */
+    .scroll-hint {
+      color: #ecf0f1;
+      font-size: 14px;
+      margin: 10px 0;
+      opacity: 0.7;
+    }
+
+    @media (max-width: 992px) {
+      .achievement-card-container {
+        height: 350px;
+        width: 90px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .achievement-card-container {
+        height: 300px;
+        width: 80px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .stats {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+      
+      .achievement-card-container {
+        height: 250px;
+        width: 70px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="content">
+    <input id="homebutton" class="nav-button" type="button" value="主菜单" onclick="home()">
+    <input id="achievementbutton" class="nav-button" type="button" value="存档" onclick="archive()">
+    <input id="achievementbutton" class="nav-button" type="button" value="设置" onclick="setting()">
+    <input id="aboutbutton" class="nav-button" type="button" value="关于我们" onclick="about()">
+  </div>
+  
+  <h1 class="title">我的成就</h1>
+  
+  <div class="stats">
+    <div class="stat-item">
+      已解锁成就: <span class="stat-value" id="unlocked-count">0/12</span>
+    </div>
+    <div class="stat-item">
+      总进度: <span class="stat-value" id="progress-percent">0%</span>
+    </div>
+  </div>
+
+  <div class="maincontent">
+    <div class="achievements-scroll-container">
+      <div class="achievements-container" id="achievements-container">
+        <!-- 成就卡片将通过JavaScript动态生成 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 全局悬停提示 -->
+  <div class="global-hover-tip" id="global-hover-tip">点击查看详情</div>
+
+  <!-- 成就详情弹窗 -->
+  <div class="achievement-modal" id="achievement-modal">
+    <div class="modal-content">
+      <div class="modal-image-container">
+        <img class="modal-image" id="modal-image" src="" alt="成就概念图">
+      </div>
+      <div class="modal-info">
+        <div class="modal-type" id="modal-type">成就类型</div>
+        <h2 class="modal-title" id="modal-title">成就名称</h2>
+        <p class="modal-description" id="modal-description">成就描述</p>
+        <div class="modal-date" id="modal-date">获得时间</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 成就提示信息
+    const achievementHints = {
+      achievement1: "完成游戏新手教程",
+      achievement2: "连续登录7天",
+      achievement3: "首次击败Boss",
+      achievement4: "收集所有道具",
+      achievement5: "完成隐藏任务",
+      achievement6: "达到等级50",
+      achievement7: "完成所有日常任务",
+      achievement8: "获得稀有装备",
+      achievement9: "进入右前方集团主页",
+      achievement10: "完成特殊挑战",
+      achievement11: "解锁所有角色",
+      achievement12: "达成100%完成度"
+    };
+
+    // 成就名称
+    const achievementNames = {
+      achievement1: "新手启程",
+      achievement2: "坚持不懈",
+      achievement3: "初战告捷",
+      achievement4: "收藏家",
+      achievement5: "秘密探索者",
+      achievement6: "等级达人",
+      achievement7: "任务专家",
+      achievement8: "装备猎人",
+      achievement9: "关于我们",
+      achievement10: "挑战者",
+      achievement11: "全角色解锁",
+      achievement12: "完美通关"
+    };
+
+    // 成就类型
+    const achievementTypes = {
+      achievement1: "险路强敌",
+      achievement2: "险路强敌",
+      achievement3: "险路强敌",
+      achievement4: "险路强敌",
+      achievement5: "落幕见证",
+      achievement6: "落幕见证",
+      achievement7: "落幕见证",
+      achievement8: "落幕见证",
+      achievement9: "残页拾遗",
+      achievement10: "残页拾遗",
+      achievement11: "残页拾遗",
+      achievement12: "残页拾遗"
+    };
+
+    // 全局提示元素
+    const globalHoverTip = document.getElementById('global-hover-tip');
+    let isModalOpen = false;
+    let achievementData = {}; // 存储从JSON加载的数据
+
+    // 加载成就数据
+    fetch('../data/achievement.json')
+      .then(response => response.json())
+      .then(data => {
+        achievementData = data; // 保存数据供后续使用
+        const container = document.getElementById('achievements-container');
+        let unlockedCount = 0;
+        
+        // 生成成就卡片
+        for (let i = 1; i <= 12; i++) {
+          const achievementKey = `achievement${i}`;
+          const isUnlocked = data[achievementKey] === 1;
+          
+          if (isUnlocked) unlockedCount++;
+          
+          const cardContainer = document.createElement('div');
+          cardContainer.className = `achievement-card-container ${isUnlocked ? 'unlocked' : 'locked'}`;
+          cardContainer.dataset.achievement = achievementKey;
+          
+          cardContainer.innerHTML = `
+            <div class="achievement-card">
+              <div class="card-back">
+                <img class="card-image" src="../image/card/card${i}.png" alt="卡背">
+              </div>
+              <div class="card-front">
+                <img class="card-image" src="../image/achievement/achievement${i}.png" alt="成就 ${i}">
+              </div>
+              ${!isUnlocked ? `
+                <div class="locked-hint">
+                  <div class="locked-hint-title">未解锁</div>
+                  <div class="locked-hint-content">${achievementHints[achievementKey] || "完成特定条件解锁"}</div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+          
+          // 为已解锁成就添加事件监听器
+          if (isUnlocked) {
+            const card = cardContainer.querySelector('.achievement-card');
+            
+            // 鼠标进入事件
+            card.addEventListener('mouseenter', function(e) {
+              if (!isModalOpen) {
+                const rect = card.getBoundingClientRect();
+                globalHoverTip.style.left = (rect.left + rect.width / 2 - globalHoverTip.offsetWidth / 2) + 'px';
+                globalHoverTip.style.top = (rect.top - 40) + 'px';
+                globalHoverTip.classList.add('visible');
+              }
+            });
+            
+            // 鼠标离开事件
+            card.addEventListener('mouseleave', function() {
+              if (!isModalOpen) {
+                globalHoverTip.classList.remove('visible');
+              }
+            });
+            
+            // 点击事件
+            card.addEventListener('click', function(e) {
+              // 阻止翻转动画触发
+              e.stopPropagation();
+              
+              // 隐藏提示
+              globalHoverTip.classList.remove('visible');
+              
+              // 显示成就详情弹窗
+              showAchievementModal(achievementKey);
+            });
+          }
+          
+          container.appendChild(cardContainer);
+        }
+        
+        // 更新统计信息
+        document.getElementById('unlocked-count').textContent = `${unlockedCount}/12`;
+        document.getElementById('progress-percent').textContent = `${Math.round((unlockedCount / 12) * 100)}%`;
+      })
+      .catch(error => {
+        console.error('加载成就数据失败:', error);
+        // 如果加载失败，显示默认的成就卡片
+        const container = document.getElementById('achievements-container');
+        for (let i = 1; i <= 12; i++) {
+          const cardContainer = document.createElement('div');
+          cardContainer.className = 'achievement-card-container unlocked';
+          cardContainer.dataset.achievement = `achievement${i}`;
+          
+          cardContainer.innerHTML = `
+            <div class="achievement-card">
+              <div class="card-back">
+                <img class="card-image" src="../image/card/card${i}.png" alt="卡背">
+              </div>
+              <div class="card-front">
+                <img class="card-image" src="../image/achievement/achievement${i}.png" alt="成就 ${i}">
+              </div>
+            </div>
+          `;
+          
+          // 添加事件监听器
+          const card = cardContainer.querySelector('.achievement-card');
+          
+          // 鼠标进入事件
+          card.addEventListener('mouseenter', function(e) {
+            if (!isModalOpen) {
+              const rect = card.getBoundingClientRect();
+              globalHoverTip.style.left = (rect.left + rect.width / 2 - globalHoverTip.offsetWidth / 2) + 'px';
+              globalHoverTip.style.top = (rect.top - 40) + 'px';
+              globalHoverTip.classList.add('visible');
+            }
+          });
+          
+          // 鼠标离开事件
+          card.addEventListener('mouseleave', function() {
+            if (!isModalOpen) {
+              globalHoverTip.classList.remove('visible');
+            }
+          });
+          
+          // 点击事件
+          card.addEventListener('click', function(e) {
+            e.stopPropagation();
+            globalHoverTip.classList.remove('visible');
+            showAchievementModal(`achievement${i}`);
+          });
+          
+          container.appendChild(cardContainer);
+        }
+        
+        // 默认统计信息
+        document.getElementById('unlocked-count').textContent = '3/12';
+        document.getElementById('progress-percent').textContent = '25%';
+      });
+
+    // 显示成就详情弹窗
+    function showAchievementModal(achievementKey) {
+      isModalOpen = true;
+      const modal = document.getElementById('achievement-modal');
+      const modalImage = document.getElementById('modal-image');
+      const modalType = document.getElementById('modal-type');
+      const modalTitle = document.getElementById('modal-title');
+      const modalDescription = document.getElementById('modal-description');
+      const modalDate = document.getElementById('modal-date');
+      
+      // 设置弹窗内容
+      const achievementNumber = parseInt(achievementKey.replace('achievement', ''));
+      modalImage.src = `../image/achievement/achievement${achievementNumber}.png`;
+      modalImage.alt = achievementNames[achievementKey] || `成就 ${achievementNumber}`;
+      modalType.textContent = achievementTypes[achievementKey] || "未知类型";
+      modalTitle.textContent = achievementNames[achievementKey] || `成就 ${achievementNumber}`;
+      modalDescription.textContent = achievementHints[achievementKey] || "完成特定条件解锁";
+      
+      // 从JSON数据中读取获得时间
+      const timeKey = `${achievementKey}_time`;
+      const achievementTime = achievementData[timeKey] || "未获得";
+      modalDate.textContent = achievementTime ? `获得时间: ${achievementTime}` : "获得时间: 未获得";
+      
+      // 显示弹窗
+      modal.classList.add('active');
+      
+      // 防止背景滚动
+      document.body.style.overflow = 'hidden';
+    }
+
+    // 关闭弹窗
+    document.getElementById('achievement-modal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        this.classList.remove('active');
+        document.body.style.overflow = '';
+        isModalOpen = false;
+      }
+    });
+  </script>
+</body>
+</html>

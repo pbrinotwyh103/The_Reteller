@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <link rel = "stylesheet" href = "../css/save.css">
+      <link rel = "stylesheet" href = "../css/alert.css">
+      <script src="../js/alert.js" defer></script>
+      <title>存档</title>
+      <style>
+      *{
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }		 
+      .content {
+        background: #171d25;
+        position: relative;
+        width: 100%;
+        height: 90px;
+        margin: 0px auto;
+        text-align: center;
+        z-index: 402;
+      }
+      #content .supernav_container {
+        position: absolute;
+        left: 200px
+      }
+      #achievementbutton{
+        background-color:#171d25;
+        color:white;
+        width:150px;
+        height:48px;
+        border-radius:8px;
+        margin-top: 25px;
+        margin-left:120px;
+        border: none;
+        font-size:20px;
+        font-weight:300;
+      }
+      #achievementbutton:hover{
+        cursor:pointer;
+        background:#095380;
+      }
+      #homebutton{
+        background-color:#171d25;
+        color:white;
+        width:150px;
+        height:48px;
+        border-radius:8px;
+        margin-top: 25px;
+        margin-left:0px;
+        border: none;
+        font-size:20px;
+        font-weight:300;
+      }
+      #homebutton:hover{
+        cursor:pointer;
+        background:#095380;
+      }
+      #aboutbutton{
+        background-color:#171d25;
+        color:white;
+        width:150px;
+        height:48px;
+        border-radius:8px;
+        margin-top: 25px;
+        margin-left:120px;
+        border: none;
+        font-size:20px;
+        font-weight:300;
+      }
+      #aboutbutton:hover{
+        cursor:pointer;
+        background:#095380;
+      }
+      body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background-color: #8F98A0;
+        background:url(../image/back2.png)no-repeat;
+        background-size: 100% 100%;
+        background-attachment: fixed;
+      }
+      h1{
+        color: #333;
+        margin-top: 0px;
+      }
+      .panel {
+        position: absolute;
+        left: 50%;
+        top:0px;
+        margin-top:-150px;
+        transform: translate(-50%,0);
+        background-color:#171d25;
+        display: flex;
+        justify-content: center;
+        width: 300px;
+        height:100px;
+        box-sizing: border-box;
+        box-shadow: 0 15px 25px rgba(0,0,0,.5);
+        border-radius: 10px;
+        z-index:100000;
+        animation-duration:0.5s;
+        animation-fill-mode: forwards;
+      }
+      #login1{
+        text-align: center;
+        color:white;
+        line-height:100px;
+        font-size:20px;
+      }
+      @keyframes slide{
+        from{
+          margin-top:-150px;
+        }
+        to{
+          margin-top:0;
+        }
+      }
+      @keyframes slide_back{
+        from{
+          margin-top:0;
+        }
+        to{
+          margin-top:-150px;
+        }
+      }
+    </style>
+    <script language="javascript" src="../js/jquery-1.8.3.min.js"></script>
+    <script src="../js/home.js"></script>
+    
+    <!-- 在Live Server代码之前执行阻止逻辑 -->
+    <script>
+      // 阻止 Live Server 自动刷新 - 在页面加载早期执行
+      (function() {
+        // 保存原始的 location.reload 方法
+        const originalReload = window.location.reload;
+        
+        // 重写 location.reload 方法
+        window.location.reload = function() {
+          console.log('Blocked Live Server reload attempt');
+          // 不执行真正的刷新，而是执行我们的跳转逻辑（如果需要）
+          return;
+        };
+        
+        // 重写 WebSocket 构造函数
+        if (window.WebSocket) {
+          const OriginalWebSocket = window.WebSocket;
+          window.WebSocket = function(url, protocols) {
+            // 如果是 Live Server 的 WebSocket 连接
+            if (url && typeof url === 'string' && url.includes('/ws')) {
+              console.log('Blocked Live Server WebSocket connection');
+              // 返回一个模拟的 WebSocket 对象，不执行任何操作
+              const fakeSocket = {
+                onmessage: null,
+                send: function() {},
+                close: function() {},
+                addEventListener: function() {},
+                removeEventListener: function() {},
+                dispatchEvent: function() { return true; }
+              };
+              return fakeSocket;
+            }
+            // 否则返回正常的 WebSocket
+            try {
+              return new OriginalWebSocket(url, protocols);
+            } catch (e) {
+              console.log('WebSocket creation failed:', e);
+              return {
+                send: function() {},
+                close: function() {},
+                addEventListener: function() {},
+                removeEventListener: function() {},
+                dispatchEvent: function() { return true; }
+              };
+            }
+          };
+        }
+        
+        // 监听可能的 reload 调用
+        window.addEventListener('beforeunload', function(e) {
+          console.log('Before unload triggered');
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="panel">
+      <div class="content">
+        <div class="switch">
+          <div id="login1">Success!</div>
+        </div>
+      </div>
+    </div>
+    <div class="content">
+      <input id="homebutton" type="button" value="主菜单" onclick="home()">
+      <input id="achievementbutton" type="button" value="成就" onclick="achievement()">
+      <input id="aboutbutton" type="button" value="关于我们" onclick="about()">
+    </div>
+    <br><br><br><br><br>
+    <div class="save-container" id="loadContainer">
+      <div class="container">
+        <div class="save-slot">
+          <div class="save-image-container">
+            <img class="save-image" id="saveImage1" src="" alt="存档截图">
+          </div>
+          <h2>存档 1</h2>
+          <p id="time1">空存档</p>
+          <p id="scene1" style="font-size: large;">&nbsp;</p>
+          <button type="button" onclick="loadarchive(0)">加载游戏</button>
+        </div>
+        <div class="save-slot">
+          <div class="save-image-container">
+            <img class="save-image" id="saveImage2" src="" alt="存档截图">
+          </div>
+          <h2>存档 2</h2>
+          <p id="time2">空存档</p>
+          <p id="scene2" style="font-size: large;">&nbsp;</p>
+          <button type="button" onclick="loadarchive(1)">加载游戏</button>
+        </div>
+        <div class="save-slot">
+          <div class="save-image-container">
+            <img class="save-image" id="saveImage3" src="" alt="存档截图">
+          </div>
+          <h2>存档 3</h2>
+          <p id="time3">空存档</p>
+          <p id="scene3" style="font-size: large;">&nbsp;</p>
+          <button type="button" onclick="loadarchive(2)">加载游戏</button>
+        </div>
+        <div class="save-slot">
+          <div class="save-image-container">
+            <img class="save-image" id="saveImage4" src="" alt="存档截图">
+          </div>
+          <h2>存档 4</h2>
+          <p id="time4">空存档</p>
+          <p id="scene4" style="font-size: large;">&nbsp;</p>
+          <button type="button" onclick="loadarchive(3)">加载游戏</button>
+        </div>
+        <div class="save-slot">
+          <div class="save-image-container">
+            <img class="save-image" id="saveImage5" src="" alt="存档截图">
+          </div>
+          <h2>存档 5</h2>
+          <p id="time5">空存档</p>
+          <p id="scene5" style="font-size: large;">&nbsp;</p>
+          <button type="button" onclick="loadarchive(4)">加载游戏</button>
+        </div>
+        <div class="save-slot">
+          <div class="save-image-container">
+            <img class="save-image" id="saveImage6" src="" alt="存档截图">
+          </div>
+          <h2>存档 6</h2>
+          <p id="time6">空存档</p>
+          <p id="scene6" style="font-size: large;">&nbsp;</p>
+          <button type="button" onclick="loadarchive(5)">加载游戏</button>
+        </div>
+        <div class="save-slot">
+          <div class="save-image-container">
+            <img class="save-image" id="saveImage7" src="" alt="存档截图">
+          </div>
+          <h2>存档 7</h2>
+          <p id="time7">空存档</p>
+          <p id="scene7" style="font-size: large;">&nbsp;</p>
+          <button type="button" onclick="loadarchive(6)">加载游戏</button>
+        </div>
+        <div class="save-slot">
+          <div class="save-image-container">
+            <img class="save-image" id="saveImage8" src="" alt="存档截图">
+          </div>
+          <h2>存档 8</h2>
+          <p id="time8">空存档</p>
+          <p id="scene8" style="font-size: large;">&nbsp;</p>
+          <button type="button" onclick="loadarchive(7)">加载游戏</button>
+        </div>
+        <div class="save-slot">
+          <div class="save-image-container">
+            <img class="save-image" id="saveImage9" src="" alt="存档截图">
+          </div>
+          <h2>存档 9</h2>
+          <p id="time9">空存档</p>
+          <p id="scene9" style="font-size: large;">&nbsp;</p>
+          <button type="button" onclick="loadarchive(8)">加载游戏</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 自定义提示框 - 带按钮版本 -->
+    <div class="custom-alert" id="customAlert">
+      <div class="alert-box">
+        <h2 id="alertTitle">提示</h2>
+        <p id="alertMessage">这是一条提示信息。</p>
+        <button id="alertButton">确定</button>
+      </div>
+    </div>
+  </body>
+    <script>
+      // 新增：请求文件系统访问权限
+      let dataDirHandle = null;
+      async function requestFileSystemAccess() {
+        try {
+          // 检查浏览器是否支持File System Access API
+          if (!('showDirectoryPicker' in window)) {
+            throw new Error('浏览器不支持File System Access API');
+          }
+          
+          // 请求用户选择数据目录的权限
+          dataDirHandle = await window.showDirectoryPicker({
+            id: 'gameDataDirectory',
+            mode: 'readwrite',
+            startIn: 'documents'
+          });
+          
+          // 验证权限状态
+          const permissionStatus = await dataDirHandle.queryPermission();
+          if (permissionStatus !== 'granted') {
+            const newPermissionStatus = await dataDirHandle.requestPermission();
+            if (newPermissionStatus !== 'granted') {
+              throw new Error('用户拒绝了文件系统访问权限');
+            }
+          }
+          
+          console.log('已获得文件系统访问权限');
+          return true;
+        } catch (error) {
+          console.error('获取文件系统访问权限失败:', error);
+          showAlert('无法获取文件系统访问权限: ' + error.message);
+          return false;
+        }
+      }
+      
+      // 新增：加载游戏功能
+      async function loadarchive(slotIndex) {
+        try {
+          if (!dataDirHandle) {
+            const accessGranted = await requestFileSystemAccess();
+            if (!accessGranted) return;
+          }
+
+          const fileHandle = await dataDirHandle.getFileHandle(`data${slotIndex + 1}.json`);
+          const file = await fileHandle.getFile();
+          const gameData = await file.text();
+
+          const data0Handle = await dataDirHandle.getFileHandle('data0.json', { create: true });
+          const writable = await data0Handle.createWritable();
+          await writable.write(gameData);
+          await writable.close();
+
+          await showAlert(`存档 ${slotIndex + 1} 加载成功，即将跳转`);
+
+          // 直接跳转，不使用延迟
+          window.location.href = "../new_game/switch_levels.html";
+
+        } catch (error) {
+          console.error('加载游戏失败:', error);
+          await showAlert('加载游戏失败: ' + error.message);
+        }
+      }
+
+      //更新存档名称以及封面
+      async function checkSaveFiles() {
+        try {
+          // 检查所有9个存档
+          for (let i = 0; i < 9; i++) {
+            const saveIndex = i + 1;
+            const timeElement = document.getElementById(`time${saveIndex}`);
+            const sceneElement = document.getElementById(`scene${saveIndex}`);
+            const imageElement = document.getElementById(`saveImage${saveIndex}`);
+            
+            try {
+              // 尝试获取存档文件
+              const response = await fetch(`/data/data${saveIndex}.json`);
+              
+              if (response.ok) {
+                const saveData = await response.json();
+                
+                // 更新存档信息
+                const levelName = getLevelName(saveData.maxUnlockedLevel);
+                timeElement.textContent = `进度: 第${saveData.maxUnlockedLevel}关`;
+                sceneElement.textContent = levelName;
+                
+                // 设置存档图片
+                imageElement.src = `/image/level${saveData.maxUnlockedLevel}.png`;
+                imageElement.style.display = 'block';
+              } else {
+                // 存档不存在，重置为默认状态
+                timeElement.textContent = '空存档';
+                sceneElement.textContent = '\u00A0';
+                if (imageElement) {
+                  imageElement.style.display = 'none';
+                }
+              }
+            } catch (error) {
+              console.error(`检查存档 ${saveIndex} 失败:`, error);
+              // 出错时也重置为默认状态
+              timeElement.textContent = '空存档';
+              sceneElement.textContent = '\u00A0';
+              if (imageElement) {
+                imageElement.style.display = 'none';
+              }
+            }
+          }
+        } catch (error) {
+          console.error('检查存档文件失败:', error);
+        }
+      }
+
+      // 新增：根据关卡编号获取关卡名称
+      function getLevelName(level) {
+        const levelNames = {
+          1: '水晶誓约',
+          2: '荆棘丛林',
+          3: '月圆之夜',
+          4: '纸牌迷宫',
+          5: '直面自我'
+        };
+        return levelNames[level] || `第${level}关`;
+      }
+
+      // 页面加载完成后自动检测存档
+      document.addEventListener('DOMContentLoaded', function() {
+        checkSaveFiles();
+      });
+    </script>
+</html>

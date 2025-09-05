@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Level 1</title>
+  <style>
+    html,body{height:100%;margin:0}
+    body{
+      display:grid;place-items:center;
+      background:#0b1220; color:#fff; font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Noto Sans SC",Arial;
+    }
+    .wrap{display:grid;gap:16px;place-items:center;text-align:center}
+    button{
+      padding:12px 20px;border:0;border-radius:10px;cursor:pointer;
+      background:#ffffff14;color:#fff;font-size:16px;backdrop-filter: blur(6px);
+    }
+    button:hover{background:#ffffff26}
+    img{max-width:min(80vw,900px);max-height:70vh;object-fit:contain}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Level 1</h1>
+    <img src="../image/level_5.png" alt="Level 5">
+    <button onclick="window.location.href='./switch_levels.html'">返回关卡选择</button>
+  </div>
+</body>
+</html>

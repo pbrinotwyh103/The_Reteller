@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>游戏主页面</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+    
+    .container {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+    #game-frame {
+      flex: 1;
+      border: none;
+      width: 100%;
+    }
+    
+    /* 弹窗样式 */
+    #music-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+    }
+    
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      max-width: 400px;
+      width: 90%;
+    }
+    
+    .modal-title {
+      font-size: 20px;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    
+    .modal-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+    }
+    
+    .modal-btn {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.3s;
+    }
+    
+    .confirm-btn {
+      background: #4CAF50;
+      color: white;
+    }
+    
+    .confirm-btn:hover {
+      background: #45a049;
+    }
+    
+    .cancel-btn {
+      background: #f44336;
+      color: white;
+    }
+    
+    .cancel-btn:hover {
+      background: #da190b;
+    }
+  </style>
+  <script>
+    // 阻止 Live Server 自动刷新 - 在页面加载早期执行
+    (function() {
+        // 保存原始的 location.reload 方法
+        const originalReload = window.location.reload;
+        
+        // 重写 location.reload 方法
+        window.location.reload = function() {
+        console.log('Blocked Live Server reload attempt');
+        // 不执行真正的刷新，而是执行我们的跳转逻辑（如果需要）
+        return;
+        };
+        
+        // 重写 WebSocket 构造函数
+        if (window.WebSocket) {
+        const OriginalWebSocket = window.WebSocket;
+        window.WebSocket = function(url, protocols) {
+            // 如果是 Live Server 的 WebSocket 连接
+            if (url && typeof url === 'string' && url.includes('/ws')) {
+            console.log('Blocked Live Server WebSocket connection');
+            // 返回一个模拟的 WebSocket 对象，不执行任何操作
+            const fakeSocket = {
+                onmessage: null,
+                send: function() {},
+                close: function() {},
+                addEventListener: function() {},
+                removeEventListener: function() {},
+                dispatchEvent: function() { return true; }
+            };
+            return fakeSocket;
+            }
+            // 否则返回正常的 WebSocket
+            try {
+            return new OriginalWebSocket(url, protocols);
+            } catch (e) {
+            console.log('WebSocket creation failed:', e);
+            return {
+                send: function() {},
+                close: function() {},
+                addEventListener: function() {},
+                removeEventListener: function() {},
+                dispatchEvent: function() { return true; }
+            };
+            }
+        };
+        }
+        
+        // 监听可能的 reload 调用
+        window.addEventListener('beforeunload', function(e) {
+        console.log('Before unload triggered');
+        });
+    })();
+  </script>
+</head>
+<body>
+  <audio id="bgm" loop>
+    <source src="./music/back1.mp3" type="audio/mpeg">
+  </audio>
+  
+  <!-- 音乐播放确认弹窗 -->
+  <div id="music-modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-title">是否播放背景音乐？</div>
+      <div class="modal-buttons">
+        <button class="modal-btn confirm-btn" id="confirm-play">确定</button>
+        <button class="modal-btn cancel-btn" id="cancel-play">取消</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="container">
+    <!-- 游戏内容区域 -->
+    <iframe id="game-frame" src="./login.html"></iframe>
+  </div>
+  
+  <script>
+    function switchPage(pageUrl) {
+      document.getElementById('game-frame').src = pageUrl;
+    }
+
+    const audio = document.getElementById('bgm');
+    const modal = document.getElementById('music-modal');
+    const confirmBtn = document.getElementById('confirm-play');
+    const cancelBtn = document.getElementById('cancel-play');
+    
+    // 页面加载完成后尝试自动播放
+    window.addEventListener('load', function() {
+      // 尝试自动播放
+      const playPromise = audio.play();
+      
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            console.log('背景音乐开始播放');
+          })
+          .catch(error => {
+            console.log('自动播放被阻止，显示确认弹窗');
+            // 显示确认弹窗
+            modal.style.display = 'flex';
+          });
+      }
+    });
+    
+    // 确定播放音乐
+    confirmBtn.addEventListener('click', function() {
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            console.log('背景音乐开始播放');
+            modal.style.display = 'none';
+          })
+          .catch(error => {
+            console.error('播放失败:', error);
+            alert('音乐播放失败，请检查音频文件');
+            modal.style.display = 'none';
+          });
+      }
+    });
+    
+    // 取消播放音乐
+    cancelBtn.addEventListener('click', function() {
+      console.log('用户选择不播放背景音乐');
+      modal.style.display = 'none';
+    });
+    
+    // 监听来自 iframe 的消息
+    window.addEventListener('message', function(event) {
+      switch(event.data.action) {
+        case 'setVolume':
+          // 设置音量 (0-1 之间)
+          audio.volume = event.data.volume;
+          break;
+        case 'getVolume':
+          // 返回当前音量
+          event.source.postMessage({
+            action: 'currentVolume',
+            volume: audio.volume
+          }, '*');
+          break;
+      }
+    });
+
+    // 在音乐播放器页面中添加或修改消息监听器
+    window.addEventListener('message', function(event) {
+      const audio = document.getElementById('bgm');
+      switch(event.data.action) {
+        case 'play':
+          audio.play();
+          break;
+        case 'pause':
+          audio.pause();
+          break;
+        case 'restart':
+          // 从头开始播放
+          audio.currentTime = 0;
+          audio.play();
+          break;
+        case 'setVolume':
+          audio.volume = event.data.volume;
+          break;
+      }
+    });
+  </script>
+</body>
+</html>

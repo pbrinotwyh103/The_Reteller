@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <link rel = "stylesheet" href = "../css/save.css">
+      <link rel = "stylesheet" href = "../css/alert.css">
+      <script src="../js/alert.js" defer></script>
+      <title>设置</title>
+      <style>
+      *{
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }		 
+      .content {
+        background: #171d25;
+        position: relative;
+        width: 100%;
+        height: 90px;
+        margin: 0px auto;
+        text-align: center;
+        z-index: 402;
+      }
+      #content .supernav_container {
+        position: absolute;
+        left: 200px
+      }
+      .nav-button{
+        background-color:#171d25;
+        color:white;
+        width:150px;
+        height:48px;
+        border-radius:8px;
+        margin-top: 25px;
+        margin-left:120px;
+        border: none;
+        font-size:20px;
+        font-weight:300;
+      }
+      .nav-button:first-child {
+        margin-left: 0px;
+      }
+      .nav-button:hover{
+        cursor:pointer;
+        background:#095380;
+      }
+      body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background-color: #8F98A0;
+        background:url(../image/back2.png)no-repeat;
+        background-size: 100% 100%;
+        background-attachment: fixed;
+      }
+      h1{
+        color: #333;
+        margin-top: 0px;
+      }
+      .panel {
+        position: absolute;
+        left: 50%;
+        top:0px;
+        margin-top:-150px;
+        transform: translate(-50%,0);
+        background-color:#171d25;
+        display: flex;
+        justify-content: center;
+        width: 300px;
+        height:100px;
+        box-sizing: border-box;
+        box-shadow: 0 15px 25px rgba(0,0,0,.5);
+        border-radius: 10px;
+        z-index:100000;
+        animation-duration:0.5s;
+        animation-fill-mode: forwards;
+      }
+      #login1{
+        text-align: center;
+        color:white;
+        line-height:100px;
+        font-size:20px;
+      }
+      @keyframes slide{
+        from{
+          margin-top:-150px;
+        }
+        to{
+          margin-top:0;
+        }
+      }
+      @keyframes slide_back{
+        from{
+          margin-top:0;
+        }
+        to{
+          margin-top:-150px;
+        }
+      }
+      
+      /* 音量控制样式 - 黑童话阴暗风格 */
+      .volume-control-wrapper {
+        position: fixed;
+        left: 50%;
+        top: 130px;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        z-index: 500;
+        background: linear-gradient(135deg, #0a0f15, #1a1f25);
+        padding: 15px 25px;
+        border-radius: 15px;
+        box-shadow: 
+          0 8px 32px rgba(0, 0, 0, 0.6),
+          inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(100, 100, 100, 0.3);
+      }
+      
+      /* 鼠标悬停时的效果 */
+      .volume-control-wrapper:hover {
+        transform: translateX(-50%) translateY(-2px);
+        box-shadow: 
+          0 12px 40px rgba(0, 0, 0, 0.8),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        background: linear-gradient(135deg, #121820, #222832);
+      }
+      
+      .volume-label {
+        color: #e0e0e0;
+        font-size: 20px;
+        font-weight: 300;
+        white-space: nowrap;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+        letter-spacing: 1px;
+      }
+      
+      .volume-slider {
+        width: 600px;
+        height: 6px;
+        -webkit-appearance: none;
+        background: linear-gradient(to right, #2a2a2a, #4a4a4a);
+        border-radius: 3px;
+        outline: none;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8);
+      }
+      
+      /* 滑轨背景 */
+      .volume-slider::-webkit-slider-runnable-track {
+        background: linear-gradient(to right, #2a2a2a, #4a4a4a);
+        border-radius: 3px;
+        height: 6px;
+      }
+      
+      /* 滑块样式 - 阴暗风格 */
+      .volume-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 22px;
+        height: 22px;
+        background: linear-gradient(135deg, #8B0000, #660000); /* 深红色 */
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 
+          0 2px 6px rgba(0, 0, 0, 0.6),
+          0 0 0 2px rgba(139, 0, 0, 0.5);
+        border: 2px solid #333;
+        margin-top: -8px;
+      }
+      
+      /* 滑块悬停效果 */
+      .volume-slider::-webkit-slider-thumb:hover {
+        transform: scale(1.1);
+        box-shadow: 
+          0 3px 8px rgba(0, 0, 0, 0.8),
+          0 0 0 3px rgba(139, 0, 0, 0.7);
+        background: linear-gradient(135deg, #A00000, #800000);
+      }
+      
+      /* 滑块按下效果 */
+      .volume-slider::-webkit-slider-thumb:active {
+        transform: scale(1.2);
+        box-shadow: 
+          0 1px 3px rgba(0, 0, 0, 0.4),
+          0 0 0 4px rgba(139, 0, 0, 0.9);
+      }
+      
+      .volume-value {
+        color: #ffffff; /* 深红色 */
+        font-size: 16px;
+        min-width: 40px;
+        text-align: center;
+        font-weight: 500;
+        text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+      }
+      
+      /* 添加音量图标效果 */
+      .volume-label::before {
+        content: "🎵";
+        margin-right: 8px;
+        font-size: 20px;
+      }
+    </style>
+    <script language="javascript" src="../js/jquery-1.8.3.min.js"></script>
+    <script src="../js/home.js"></script>
+    
+  </head>
+  <body>
+    <div class="content">
+      <input id="homebutton" type="button" value="主菜单" onclick="home()" class="nav-button">
+      <input id="archivebutton" type="button" value="存档" onclick="archive()" class="nav-button">
+      <input id="achievementbutton" type="button" value="成就" onclick="achievement()" class="nav-button">
+      <input id="aboutbutton" type="button" value="关于我们" onclick="about()" class="nav-button">
+    </div>
+    
+    <!-- 音量控制 - 黑童话风格 -->
+    <div class="volume-control-wrapper">
+      <span class="volume-label">背景音乐音量:</span>
+      <input type="range" min="0" max="100" value="50" class="volume-slider" id="volumeSlider">
+      <span class="volume-value" id="volumeValue">50%</span>
+    </div>
+    
+    <script>
+      // 音量控制功能
+      const volumeSlider = document.getElementById('volumeSlider');
+      const volumeValue = document.getElementById('volumeValue');
+      
+      // 更新音量显示和设置音量
+      volumeSlider.addEventListener('input', function() {
+        const volume = this.value;
+        volumeValue.textContent = volume + '%';
+        
+        // 向父页面发送音量设置消息
+        try {
+          window.parent.postMessage({
+            action: 'setVolume',
+            volume: volume / 100
+          }, '*');
+        } catch (error) {
+          console.log('无法设置音量:', error);
+        }
+      });
+      
+      // 页面加载时尝试获取当前音量设置
+      window.addEventListener('load', function() {
+        try {
+          window.parent.postMessage({
+            action: 'getVolume'
+          }, '*');
+        } catch (error) {
+          console.log('无法获取音量信息:', error);
+        }
+      });
+      
+      // 监听来自父页面的音量信息
+      window.addEventListener('message', function(event) {
+        if (event.data.action === 'currentVolume') {
+          const volume = Math.round(event.data.volume * 100);
+          volumeSlider.value = volume;
+          volumeValue.textContent = volume + '%';
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>游戏地图</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: black;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        .map-container-wrapper {
+            width: 1280px;
+            height: 720px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* --- 新增：血量条样式 --- */
+        #health-bar-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 250px; /* 血量条总宽度 */
+            height: 25px; /* 血量条高度 */
+            border: 2px solid white;
+            z-index: 20; /* 确保UI在游戏内容之上 */
+            background-color: #333; /* 边框内的背景色 */
+        }
+
+        #health-bar-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: black; /* 扣掉的血量显示为黑色 */
+        }
+
+        #health-bar-current {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background-color: #d90429; /* 当前血量的颜色（红色） */
+            width: 100%; /* 初始宽度为100% */
+            transition: width 0.2s ease-in-out; /* 血量变化时有平滑过渡效果 */
+        }
+
+        #health-text {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-family: sans-serif;
+            font-size: 16px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px black; /* 给文字加一点阴影，使其更清晰 */
+            z-index: 21; /* 确保文字在血量条之上 */
+        }
+        /* --- ----------------- --- */
+
+        .map-container {
+            display: grid;
+            gap: 0;
+            position: absolute;
+            top: 0;
+            left: 0;
+            /* --- 新增背景图片 --- */
+            background-image: url('../image/back.png'); /* 注意路径已根据level1.html的结构调整 */
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        .map-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5); /* 半透明黑色覆盖层 */
+            z-index: -1; /* 确保在图块之下 */
+            pointer-events: none; /* 不影响鼠标事件 */
+        }
+        
+        .tile {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-sizing: border-box;
+            border: none;
+        }
+        
+        .ground { 
+            background-image: url('../image/stone.png');
+            background-size: 165% 165%;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-color: transparent;
+        }
+        
+        .door { 
+            background-image: url('../image/door.png');
+            background-size: 165% 165%;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-color: transparent;
+            transition: filter 0.5s ease;
+        }
+        
+        .door.locked {
+            /* 使用滤镜让门变暗变灰，表示不可用 */
+            filter: grayscale(80%) brightness(0.7);
+        }
+
+
+        .empty { 
+            background-color: transparent;
+        }
+        
+        #player {
+            position: absolute;
+            /* 尺寸应与JS中的偏移量匹配。JS中偏移为15，所以尺寸为30x30 */
+            width: 80px;
+            height: 80px;
+            
+            /* 移除旧的背景色和圆形样式，替换为背景图片 */
+            background-image: url("../image/movement/stand_right.gif");
+            background-size: contain; /* 确保图片完整显示，不被裁剪 */
+            background-repeat: no-repeat;
+            background-position: center;
+
+            /* z-index确保玩家在地图之上 */
+            z-index: 10;
+        }
+
+        .monster {
+            position: absolute;
+            width: 40px; /* 怪物大小 */
+            height: 40px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            z-index: 9; /* 确保怪物在地图块之上，但在玩家之下 */
+            /* ▼▼▼ 新增：为动画添加过渡效果 ▼▼▼ */
+            transition: opacity 0.1s, background-color 0.1s;
+            /* ▲▲▲ 新增结束 ▲▲▲ */
+        }
+
+        .monster.chasing-effect {
+            /* 引用我们即将定义的动画 */
+            animation: chase-glow 1s infinite alternate;
+        }
+
+        @keyframes chase-glow {
+            /* 动画开始状态：一个比较弱的红色外发光 */
+            from {
+                filter: drop-shadow(0 0 5px rgba(255, 0, 0, 0.8)) 
+                        drop-shadow(0 0 8px rgba(255, 0, 0, 0.8));
+            }
+            /* 动画结束状态：一个非常强烈的红色外发光 */
+            to {
+                filter: drop-shadow(0 0 10px rgba(255, 0, 0, 1)) 
+                        drop-shadow(0 0 15px rgba(255, 0, 0, 1));
+            }
+        }
+
+        /* ▼▼▼ 在这里添加以下两个新样式 ▼▼▼ */
+
+        /* 怪物被击中时的闪烁效果 */
+        .monster.hit {
+            background-color: rgba(255, 255, 255, 0.7) !important; /* 强制半透明白色 */
+        }
+
+        /* 怪物死亡时的淡出效果 */
+        .monster.dying {
+            transition: transform 0.4s, opacity 0.4s;
+            transform: scale(0.8) rotate(45deg);
+            opacity: 0;
+        }
+        /* ▲▲▲ 新增样式结束 ▲▲▲ */
+
+        /* --- 这是合并过程的修改 --- */
+        .removable-block { 
+            background-image: url('../image/remove.png');
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-color: transparent;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+        
+        .interaction-button { 
+            background-image: url('../image/Piskel1.gif');
+            background-size: 130% 130%;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-color: transparent;
+        }
+        
+        .interaction-button-interacted { 
+            background-image: url('../image/Piskel2.gif');
+            background-size: 130% 130%;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-color: transparent;
+        }
+        
+        .fake-wall { 
+            background-image: url('../image/stone2.png');
+            background-size: 115% 115%;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-color: transparent;
+            opacity: 1;
+        }
+        
+        .fake-wall-inside { 
+            background-image: url('../image/stone2.png');
+            background-size: 115% 115%;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-color: transparent;
+            opacity: 0.5;
+        }
+        
+        .interaction-prompt {
+            position: absolute;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 16px;
+            z-index: 2000;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+        }
+        
+        .removing-progress {
+            position: absolute;
+            width: 30px;
+            height: 4px;
+            background-color: #333;
+            border-radius: 2px;
+            overflow: hidden;
+            z-index: 1500;
+        }
+        
+        .removing-progress-bar {
+            height: 100%;
+            background-color: #ff4500;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+        /* --- 修改结束 --- */
+    </style>
+</head>
+<body>
+    <div class="map-container-wrapper" id="gameContainer">
+        <!-- 新增：血量条UI -->
+        <div id="health-bar-container">
+            <div id="health-bar-background"></div>
+            <div id="health-bar-current"></div>
+            <span id="health-text">100 / 100</span>
+        </div>
+
+        <div id="map"></div>
+        <div class="player" id="player"></div>
+    </div>
+    
+    <script>
+        function parseMap(csv) {
+            const lines = csv.trim().split('\n');
+            const map = lines.map(line => line.split(',').map(item => item === '' ? 0 : Number(item)));
+            return map;
+        }
+
+        function renderMap(mapData) {
+            const mapContainer = document.getElementById('map');
+            
+            // 设置网格列数
+            mapContainer.className = 'map-container';
+            mapContainer.style.gridTemplateColumns = `repeat(${mapData[0].length}, 40px)`;
+            
+            // 清空容器
+            mapContainer.innerHTML = '';
+            
+            // 渲染地图
+            mapData.forEach(row => {
+                row.forEach(tileType => {
+                    const tile = document.createElement('div');
+                    tile.className = 'tile';
+                    
+                    // 这是合并过程的修改
+                    // 根据类型设置样式
+                    if (tileType === 1) {
+                        // 读取到1的块，使用石头图片
+                        tile.classList.add('ground');
+                    } else if (tileType === 3) {
+                        // 假墙
+                        tile.classList.add('fake-wall');
+                    } else if (tileType === 11) {
+                        // 可移除方块
+                        tile.classList.add('removable-block');
+                    } else if (tileType === 9011) {
+                        // 交互按钮
+                        tile.classList.add('interaction-button');
+                    } else if (tileType > 100 && tileType < 1000) {
+                        // 传送门为大于 100 但小于 1000 的元素块，使用门图片
+                        tile.classList.add('door');
+                    } else {
+                        // 没读取到数据或不是指定元素，设置为透明
+                        tile.classList.add('empty');
+                    }
+                    tile.textContent = ''; // 确保所有块都没有文字
+                    
+                    mapContainer.appendChild(tile);
+                });
+            });
+        }
+
+        // 通过 fetch 读取本地 CSV 文件
+        async function loadMapData() {
+            try {
+                const response = await fetch('../map/map1-1.csv');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const csvData = await response.text();
+                return csvData;
+            } catch (error) {
+                console.error('读取地图文件失败:', error);
+                // 如果读取失败，使用默认地图数据
+                return ``;
+            }
+        }
+
+        // 初始化游戏
+        async function init() {
+            try {
+                const csvData = await loadMapData();
+                const mapData = parseMap(csvData);
+                renderMap(mapData);
+                // 初始化游戏逻辑（从move.js导入的函数）
+                initGame(mapData);
+            } catch (error) {
+                console.error('初始化游戏失败:', error);
+            }
+        }
+
+        // 页面加载完成后初始化
+        window.addEventListener('load', init);
+    </script>
+    
+    <!-- 引入游戏逻辑文件 -->
+    <script src="./player_move.js"></script>
+    <script src="monster1.js"></script>
+</body>
+</html>

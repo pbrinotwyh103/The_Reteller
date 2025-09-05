@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel = "stylesheet" href = "../css/menu.css">
+  <script src = "../js/menu.js" defer></script>
+  <title>菜单组件</title>
+  <style>
+    
+  </style>
+</head>
+<body>
+  <!-- 菜单图标 -->
+  <div class="menu-icon" id="menuIcon">
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"></path>
+    </svg>
+  </div>
+  
+  <!-- 菜单遮罩层 -->
+  <div class="menu-overlay" id="menuOverlay"></div>
+  
+  <!-- 菜单面板 - 修改为从左侧弹出 -->
+  <div class="menu-panel" id="menuPanel">
+    <a class="menu-item" id="returnGame">返回游戏</a>
+    <a href="../home/home.html" class="menu-item">主菜单</a>
+    <a class="menu-item" id = "saveGame">保存游戏</a>
+    <a class="menu-item" id="loadGame">加载游戏</a>
+    <a href="../About_Us/aboutus.html" class="menu-item" target="_blank">关于我们</a>
+  </div>
+  
+  <!-- 存档界面 -->
+  <div class="save-container" id="loadContainer">
+    <!-- 修改：删除关闭按钮 -->
+    <div class="save-slot">
+      <h2>存档 1</h2>
+      <p id="time1">空存档</p>
+      <p id="scene1" style="font-size: large;">&nbsp;</p>
+      <button onclick="loadarchive(0)">加载游戏</button>
+    </div>
+    <div class="save-slot">
+      <h2>存档 2</h2>
+      <p id="time2">空存档</p>
+      <p id="scene2" style="font-size: large;">&nbsp;</p>
+      <button onclick="loadarchive(1)">加载游戏</button>
+    </div>
+    <div class="save-slot">
+      <h2>存档 3</h2>
+      <p id="time3">空存档</p>
+      <p id="scene3" style="font-size: large;">&nbsp;</p>
+      <button onclick="loadarchive(2)">加载游戏</button>
+    </div>
+    <div class="save-slot">
+      <h2>存档 4</h2>
+      <p id="time4">空存档</p>
+      <p id="scene4" style="font-size: large;">&nbsp;</p>
+      <button onclick="loadarchive(3)">加载游戏</button>
+    </div>
+    <div class="save-slot">
+      <h2>存档 5</h2>
+      <p id="time5">空存档</p>
+      <p id="scene5" style="font-size: large;">&nbsp;</p>
+      <button onclick="loadarchive(4)">加载游戏</button>
+    </div>
+    <div class="save-slot">
+      <h2>存档 6</h2>
+      <p id="time6">空存档</p>
+      <p id="scene6" style="font-size: large;">&nbsp;</p>
+      <button onclick="loadarchive(5)">加载游戏</button>
+    </div>
+    <div class="save-slot">
+      <h2>存档 7</h2>
+      <p id="time7">空存档</p>
+      <p id="scene7" style="font-size: large;">&nbsp;</p>
+      <button onclick="loadarchive(6)">加载游戏</button>
+    </div>
+    <div class="save-slot">
+      <h2>存档 8</h2>
+      <p id="time8">空存档</p>
+      <p id="scene8" style="font-size: large;">&nbsp;</p>
+      <button onclick="loadarchive(7)">加载游戏</button>
+    </div>
+    <div class="save-slot">
+      <h2>存档 9</h2>
+      <p id="time9">空存档</p>
+      <p id="scene9" style="font-size: large;">&nbsp;</p>
+      <button onclick="loadarchive(8)">加载游戏</button>
+    </div>
+  </div>
+
+  <!-- 保存存档 -->
+  <div class="save-container" id="saveContainer">
+    <!-- 修改：删除关闭按钮 -->
+    <div class="save-slot">
+      <h2>存档 1</h2>
+      <p id="time1">空存档</p>
+      <p id="scene1" style="font-size: large;">&nbsp;</p>
+      <button onclick="savearchive(0)">保存游戏</button>
+    </div>
+    <div class="save-slot">
+      <h2>存档 2</h2>
+      <p id="time2">空存档</p>
+      <p id="scene2" style="font-size: large;">&nbsp;</p>
+      <button onclick="savearchive(1)">保存游戏</button>
+    </div>
+    <div class="save-slot">
+      <h2>存档 3</h2>
+      <p id="time3">空存档</p>
+      <p id="scene3" style="font-size: large;">&nbsp;</p>
+      <button onclick="savearchive(2)">保存游戏</button>
+    </div>
+    <div class="save-slot">
+      <h2>存档 4</h2>
+      <p id="time4">空存档</p>
+      <p id="scene4" style="font-size: large;">&nbsp;</p>
+      <button onclick="savearchive(3)">保存游戏</button>
+    </div>
+    <div class="save-slot">
+      <h2>存档 5</h2>
+      <p id="time5">空存档</p>
+      <p id="scene5" style="font-size: large;">&nbsp;</p>
+      <button onclick="savearchive(4)">保存游戏</button>
+    </div>
+    <div class="save-slot">
+      <h2>存档 6</h2>
+      <p id="time6">空存档</p>
+      <p id="scene6" style="font-size: large;">&nbsp;</p>
+      <button onclick="savearchive(5)">保存游戏</button>
+    </div>
+    <div class="save-slot">
+      <h2>存档 7</h2>
+      <p id="time7">空存档</p>
+      <p id="scene7" style="font-size: large;">&nbsp;</p>
+      <button onclick="savearchive(6)">保存游戏</button>
+    </div>
+    <div class="save-slot">
+      <h2>存档 8</h2>
+      <p id="time8">空存档</p>
+      <p id="scene8" style="font-size: large;">&nbsp;</p>
+      <button onclick="savearchive(7)">保存游戏</button>
+    </div>
+    <div class="save-slot">
+      <h2>存档 9</h2>
+      <p id="time9">空存档</p>
+      <p id="scene9" style="font-size: large;">&nbsp;</p>
+      <button onclick="savearchive(8)">保存游戏</button>
+    </div>
+  </div>
+  </script>
+</body>
+</html>

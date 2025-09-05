@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>右前方 - 团队成员</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --accent-color: #51bcff;
+            --text-color: #f8f9fa;
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --gradient-start: #0f2027;
+            --gradient-mid: #203a43;
+            --gradient-end: #2c5364;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-mid), var(--gradient-end));
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            color: var(--text-color);
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%2300a8ff" fill-opacity="0.1" d="M0,128L48,117.3C96,107,192,85,288,112C384,139,480,213,576,218.7C672,224,768,160,864,138.7C960,117,1056,139,1152,149.3C1248,160,1344,160,1392,160L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+            background-size: cover;
+            z-index: -1;
+        }
+
+         /* 新增代码：右前方logo样式 */
+        body > img[src*="logo"] {
+            position: absolute;
+            top: 20px;
+            right: 350px;
+            width: 300px;
+            height: auto;
+            z-index: 10;
+            border-radius: 8px;
+            /* box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); */
+            transition: all 0.3s ease;
+        }
+        
+        body > img[src*="logo"]:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* 标题样式 */
+        .header {
+            text-align: center;
+            margin: 30px 0;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+            padding: 10px 20px;
+            margin-bottom: 10px;
+            position: relative;
+            letter-spacing: 1px;
+        }
+        
+        .header h1::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+            border-radius: 2px;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.7);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        /* 团队成员卡片 */
+        .container {
+            max-width: 1300px;
+            margin: 40px auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            grid-gap: 40px;
+            padding: 20px;
+        }
+        
+        .member-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .member-card::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            transform: rotate(30deg);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .member-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+        
+        .member-card:hover::before {
+            opacity: 1;
+        }
+        
+        .top-content {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .top-content img {
+            width: 120px;
+            height: 120px;
+            margin-right: 25px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary-color);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .member-card:hover .top-content img {
+            border-color: var(--accent-color);
+            transform: scale(1.05);
+        }
+        
+        .name-title {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .name-title h2 {
+            font-size: 28px;
+            margin: 0 0 8px 0;
+            background: linear-gradient(to right, var(--accent-color), #b0c7de);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+        
+        .name-title .role {
+            font-size: 18px;
+            color: var(--accent-color);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+        }
+        
+        .name-title .role i {
+            margin-right: 8px;
+            font-size: 16px;
+        }
+        
+        .member-description {
+            font-size: 20px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 2;
+            flex-grow: 1;
+        }
+        
+        .member-card button {
+            background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            align-self: flex-start;
+            position: relative;
+            overflow: hidden;
+            z-index: 2;
+        }
+        
+        .member-card button::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: all 0.6s ease;
+        }
+        
+        .member-card button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .member-card button:hover::before {
+            left: 100%;
+        }
+        
+        /* 社交图标 */
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .social-links a {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+        
+        .social-links a:hover {
+            color: var(--accent-color);
+            transform: translateY(-3px);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 850px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2.8rem;
+            }
+        }
+        
+        @media (max-width: 500px) {
+            .top-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .top-content img {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+            
+            .member-card button {
+                align-self: center;
+            }
+        }
+        
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .member-card {
+            animation: fadeIn 0.6s ease forwards;
+        }
+        
+        .member-card:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+        
+        .member-card:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+        
+        .member-card:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+        
+        .member-card:nth-child(5) {
+            animation-delay: 0.4s;
+        }
+        
+        /* 页脚样式 */
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+        
+        /* 成就提示 */
+        .achievement-toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #1a2a3a, #2c3e50);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transform: translateX(200%);
+            transition: transform 0.4s ease;
+            z-index: 1000;
+            max-width: 300px;
+            border-left: 5px solid #3498db;
+        }
+        
+        .achievement-toast.show {
+            transform: translateX(0);
+        }
+        
+        .achievement-toast h3 {
+            margin: 0 0 10px 0;
+            color: #3498db;
+            font-size: 18px;
+        }
+        
+        .achievement-toast p {
+            margin: 0;
+            font-size: 14px;
+            color: #bdc3c7;
+        }
+        
+        .achievement-toast .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: #bdc3c7;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        /* 文件选择提示 */
+        .file-access-prompt {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .file-access-prompt.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .prompt-content {
+            background: linear-gradient(135deg, #1a2a3a, #2c3e50);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .prompt-content h2 {
+            color: #3498db;
+            margin-bottom: 20px;
+        }
+        
+        .prompt-content p {
+            color: #ecf0f1;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        
+        .prompt-content button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        
+        .prompt-content button:hover {
+            background: #2980b9;
+        }
+    </style>
+    <script>
+    // 阻止 Live Server 自动刷新 - 在页面加载早期执行
+    (function() {
+      // 保存原始的 location.reload 方法
+      const originalReload = window.location.reload;
+      
+      // 重写 location.reload 方法
+      window.location.reload = function() {
+        console.log('Blocked Live Server reload attempt');
+        // 不执行真正的刷新，而是执行我们的跳转逻辑（如果需要）
+        return;
+      };
+      
+      // 重写 WebSocket 构造函数
+      if (window.WebSocket) {
+        const OriginalWebSocket = window.WebSocket;
+        window.WebSocket = function(url, protocols) {
+          // 如果是 Live Server 的 WebSocket 连接
+          if (url && typeof url === 'string' && url.includes('/ws')) {
+            console.log('Blocked Live Server WebSocket connection');
+            // 返回一个模拟的 WebSocket 对象，不执行任何操作
+            const fakeSocket = {
+              onmessage: null,
+              send: function() {},
+              close: function() {},
+              addEventListener: function() {},
+              removeEventListener: function() {},
+              dispatchEvent: function() { return true; }
+            };
+            return fakeSocket;
+          }
+          // 否则返回正常的 WebSocket
+          try {
+            return new OriginalWebSocket(url, protocols);
+          } catch (e) {
+            console.log('WebSocket creation failed:', e);
+            return {
+              send: function() {},
+              close: function() {},
+              addEventListener: function() {},
+              removeEventListener: function() {},
+              dispatchEvent: function() { return true; }
+            };
+          }
+        };
+      }
+      
+      // 监听可能的 reload 调用
+      window.addEventListener('beforeunload', function(e) {
+        console.log('Before unload triggered');
+      });
+    })();
+  </script>
+</head>
+<body>
+  <!-- 标题 -->
+  <div class="header">
+      <h1>右前方集团</h1>
+      <p>方向，右前方！</p>
+  </div>
+  
+  <img src="../image/logo/mmexport1756283203661.png" alt="右前方 logo">
+  
+  <!-- 团队成员卡片 -->
+  <div class="container">
+      <div class="member-card">
+          <div class="top-content">
+              <img src="./image/wyh.jpg" alt="王煜皓">
+              <div class="name-title">
+                  <h2>王煜皓</h2>
+                  <div class="role"><i class="fas fa-code"></i> 程序员</div>
+              </div>
+          </div>
+          <div class="member-description">
+              我们不必过分吹毛求疵，除非放荡不羁的想法导致悖论出现。
+          </div>
+          <button onclick="loadarchive(1)">查看详情 <i class="fas fa-arrow-right"></i></button>
+      </div>
+      
+      <div class="member-card">
+          <div class="top-content">
+              <img src="./image/tx.png" alt="谭笑">
+              <div class="name-title">
+                  <h2>谭笑</h2>
+                  <div class="role"><i class="fas fa-code"></i> 程序员</div>
+              </div>
+          </div>
+          <div class="member-description">
+              Never lost. Ever lost. 
+          </div>
+          <button onclick="loadarchive(2)">查看详情 <i class="fas fa-arrow-right"></i></button>
+      </div>
+      
+      <div class="member-card">
+          <div class="top-content">
+              <img src="./image/lxq.jpg" alt="刘新泉">
+              <div class="name-title">
+                  <h2>刘新泉</h2>
+                  <div class="role"><i class="fas fa-gamepad"></i> 游戏设计</div>
+              </div>
+          </div>
+          <div class="member-description">
+              希望自己成为一个永远对喜欢的东西保持热情的人！
+          </div>
+          <button onclick="loadarchive(3)">查看详情 <i class="fas fa-arrow-right"></i></button>
+      </div>
+      
+      <div class="member-card">
+          <div class="top-content">
+              <img src="./image/kxy.png" alt="邝玺元">
+              <div class="name-title">
+                  <h2>邝玺元</h2>
+                  <div class="role"><i class="fas fa-paint-brush"></i> 视觉设计</div>
+              </div>
+          </div>
+          <div class="member-description">
+              相信梦想的力量。
+          </div>
+          <button onclick="loadarchive(4)">查看详情 <i class="fas fa-arrow-right"></i></button>
+      </div>
+      
+      <div class="member-card">
+        <div class="top-content">
+          <img src="./image/hh.jpg" alt="黄和">
+          <div class="name-title">
+            <h2>黄和</h2>
+            <div class="role"><i class="fas fa-book"></i> 剧情设计</div>
+          </div>
+        </div>
+        <div class="member-description">
+            聪明的人太多了，我必须为笨蛋争口气。
+        </div>
+        <button onclick="loadarchive(5)">查看详情 <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>© 2025 右前方</p>
+  </div>
+  
+  <!-- 文件访问提示 -->
+  <div class="file-access-prompt" id="fileAccessPrompt">
+    <div class="prompt-content">
+      <h2>解锁成就需要文件访问权限</h2>
+      <p>为了记录您的成就进度，我们需要访问您的成就数据文件。请点击下方按钮选择您的 achievement.json 文件。</p>
+      <button onclick="selectAchievementFile()">选择成就文件</button>
+    </div>
+  </div>
+  
+  <!-- 成就提示 -->
+  <div class="achievement-toast" id="achievementToast">
+    <button class="close-btn" onclick="closeToast()">&times;</button>
+    <h3 id="achievementTitle">成就解锁</h3>
+    <p id="achievementDesc">获得成就描述</p>
+  </div>
+
+  <script>
+    // 全局变量
+    let achievementFileHandle = null;
+    
+    // 页面加载时检查成就
+    window.addEventListener('DOMContentLoaded', async function() {
+      try {
+        // 首先尝试直接读取成就文件来检查成就9状态
+        const response = await fetch('../data/achievement.json');
+        if (response.ok) {
+          const data = await response.json();
+          
+          // 检查成就9是否已解锁
+          if (data.achievement9 === 0) {
+            // 仅在成就未解锁时才请求文件访问权限
+            document.getElementById('fileAccessPrompt').classList.add('active');
+          }
+        } else {
+          // 文件不存在或其他错误，显示文件选择提示
+          document.getElementById('fileAccessPrompt').classList.add('active');
+        }
+      } catch (error) {
+        console.error('检查成就状态失败:', error);
+        // 出错时也显示文件选择提示
+        document.getElementById('fileAccessPrompt').classList.add('active');
+      }
+    });
+    
+    function loadarchive(id) {
+      if(id == 1) window.open("./wyh/wyh.html", "_blank");
+      if(id == 2) window.open("./tx/tx.html","_blank");
+      if(id == 3) window.open("./lxq/lxq.html", "_blank");
+      if(id == 4) window.open("./kxy/kxy.html", "_blank");
+      if(id == 5) window.open("./hh/hh.html", "_blank");
+    }
+    
+    // 选择成就文件
+    async function selectAchievementFile() {
+      try {
+        // 使用File System Access API选择文件
+        const [fileHandle] = await window.showOpenFilePicker({
+          types: [{
+            description: 'JSON文件',
+            accept: {
+              'application/json': ['.json']
+            }
+          }],
+          multiple: false
+        });
+        
+        // 保存文件句柄
+        achievementFileHandle = fileHandle;
+        
+        // 隐藏提示框
+        document.getElementById('fileAccessPrompt').classList.remove('active');
+        
+        // 检查并解锁成就
+        checkAndUnlockAchievement();
+      } catch (error) {
+        console.error('文件选择失败:', error);
+        // 用户取消选择或浏览器不支持
+        if (error.name !== 'AbortError') {
+          alert('无法访问文件系统。请确保使用支持File System Access API的现代浏览器（如Chrome 86+）。');
+        }
+        // 隐藏提示框
+        document.getElementById('fileAccessPrompt').classList.remove('active');
+      }
+    }
+    
+    // 检查并解锁成就9
+    async function checkAndUnlockAchievement() {
+      try {
+        // 如果没有文件句柄，显示提示
+        if (!achievementFileHandle) {
+          document.getElementById('fileAccessPrompt').classList.add('active');
+          return;
+        }
+        
+        // 读取文件内容
+        const file = await achievementFileHandle.getFile();
+        const contents = await file.text();
+        const data = JSON.parse(contents);
+        
+        // 检查成就9是否已解锁
+        if (data.achievement9 === 0) {
+          // 解锁成就9
+          data.achievement9 = 1;
+          
+          // 获取当前日期
+          const now = new Date();
+          const year = now.getFullYear();
+          const month = String(now.getMonth() + 1).padStart(2, '0');
+          const day = String(now.getDate()).padStart(2, '0');
+          data.achievement9_time = `${year}-${month}-${day}`;
+          
+          // 保存更新后的数据
+          await saveAchievementData(data);
+          
+          // 显示成就提示
+          showToast("关于我们", "进入右前方集团主页");
+        }
+      } catch (error) {
+        console.error('成就检查失败:', error);
+        alert('读取成就文件时出错，请确保选择了正确的achievement.json文件。');
+      }
+    }
+    
+    // 保存成就数据
+    async function saveAchievementData(data) {
+      try {
+        // 获取写入权限
+        const writable = await achievementFileHandle.createWritable();
+        
+        // 写入数据
+        await writable.write(JSON.stringify(data, null, 2));
+        
+        // 关闭写入流
+        await writable.close();
+      } catch (error) {
+        console.error('保存成就数据失败:', error);
+        alert('保存成就数据时出错。');
+      }
+    }
+    
+    // 显示成就提示
+    function showToast(title, desc) {
+      const toast = document.getElementById('achievementToast');
+      document.getElementById('achievementTitle').textContent = title;
+      document.getElementById('achievementDesc').textContent = desc;
+      toast.classList.add('show');
+      
+      // 5秒后自动关闭
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 5000);
+    }
+    
+    // 关闭成就提示
+    function closeToast() {
+      document.getElementById('achievementToast').classList.remove('show');
+    }
+  </script>
+</body>
+</html>
